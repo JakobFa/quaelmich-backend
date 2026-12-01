@@ -1,1 +1,1 @@
-Stand: 2026-11-30 (Commit e2711e3de65b06a23441cc032365f216c809b20f von main)
+Stand: 2026-12-01 (Commit e2711e3de65b06a23441cc032365f216c809b20f von main)
