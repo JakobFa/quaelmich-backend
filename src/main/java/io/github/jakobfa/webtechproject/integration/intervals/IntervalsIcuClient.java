@@ -105,6 +105,37 @@ public class IntervalsIcuClient {
 		return streams == null ? List.of() : streams;
 	}
 
+	/** Datenstrom mit zwei Reihen: bei "latlng" ist data die Breite und data2 die Länge */
+	@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+	public record PairStream(String type, List<Double> data, List<Double> data2) {
+	}
+
+	/** GPS-Punkte einer Aktivität als [Breite, Länge]; leer ohne GPS (z. B. Rolle) */
+	public List<double[]> latlng(IntervalsCredentials credentials, String activityId) {
+		List<PairStream> streams = restClient.get()
+				.uri("/api/v1/activity/{id}/streams?types=latlng", activityId)
+				.header(HttpHeaders.AUTHORIZATION, basicAuth(credentials))
+				.retrieve()
+				.body(new ParameterizedTypeReference<List<PairStream>>() {
+				});
+		List<double[]> points = new java.util.ArrayList<>();
+		if (streams == null) {
+			return points;
+		}
+		streams.stream().filter(stream -> "latlng".equals(stream.type()) && stream.data() != null
+				&& stream.data2() != null && stream.data().size() == stream.data2().size()).findFirst()
+				.ifPresent(stream -> {
+					for (int i = 0; i < stream.data().size(); i++) {
+						Double lat = stream.data().get(i);
+						Double lng = stream.data2().get(i);
+						if (lat != null && lng != null) {
+							points.add(new double[] { lat, lng });
+						}
+					}
+				});
+		return points;
+	}
+
 	/** Aktivitäten im Zeitraum (beide Tage eingeschlossen) */
 	public List<IntervalsActivity> listActivities(IntervalsCredentials credentials, LocalDate oldest, LocalDate newest) {
 		List<IntervalsActivity> activities = restClient.get()

@@ -24,6 +24,8 @@ import io.github.jakobfa.webtechproject.service.FitWorkoutExporter;
 import io.github.jakobfa.webtechproject.service.IntervalAccuracy;
 import io.github.jakobfa.webtechproject.service.IntervalAccuracyService;
 import io.github.jakobfa.webtechproject.service.RideAssignmentService;
+import io.github.jakobfa.webtechproject.service.RouteService;
+import io.github.jakobfa.webtechproject.service.RouteShape;
 import io.github.jakobfa.webtechproject.service.StravaDescriptionService;
 import io.github.jakobfa.webtechproject.service.WorkoutCustomizationService;
 import io.github.jakobfa.webtechproject.web.dto.ExtraRideResponse;
@@ -47,11 +49,14 @@ public class PlannedWorkoutController {
 	private final AbsenceService absence;
 	private final IntervalAccuracyService intervalAccuracy;
 	private final StravaDescriptionService stravaDescription;
+	private final RouteService routes;
 
 	public PlannedWorkoutController(PlannedWorkoutService plannedWorkoutService, PlanResponseMapper mapper,
 			FitWorkoutExporter fitExporter, WorkoutCustomizationService customization,
 			IntervalsAutoSyncService autoSync, RideAssignmentService rideAssignment, AbsenceService absence,
-			IntervalAccuracyService intervalAccuracy, StravaDescriptionService stravaDescription) {
+			IntervalAccuracyService intervalAccuracy, StravaDescriptionService stravaDescription,
+			RouteService routes) {
+		this.routes = routes;
 		this.stravaDescription = stravaDescription;
 		this.absence = absence;
 		this.intervalAccuracy = intervalAccuracy;
@@ -230,6 +235,19 @@ public class PlannedWorkoutController {
 		}
 		return intervalAccuracy.hold(id, userId).map(ResponseEntity::ok)
 				.orElse(ResponseEntity.noContent().build());
+	}
+
+	/**
+	 * Gefahrene Route der zugeordneten Fahrt als vereinfachte Linie [Breite, Länge] fürs Story-Overlay.
+	 * 204 ohne Fahrt, ohne GPS (Rolle) oder wenn die Daten nicht abrufbar sind.
+	 */
+	@GetMapping(path = "/planned-workouts/{id}/route")
+	public ResponseEntity<RouteShape.Route> route(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+		Long userId = CurrentUser.id(jwt);
+		if (plannedWorkoutService.findOwned(id, userId).isEmpty()) {
+			return ResponseEntity.notFound().build();
+		}
+		return routes.route(id, userId).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
 	}
 
 	@GetMapping(path = "/planned-workouts/{id}")
