@@ -1,12 +1,14 @@
-# Sendet jede Nacht die Workouts der nächsten 14 Tage aller Nutzer mit Auto-Sync an intervals.icu.
-# Läuft hier statt im Backend, weil das kostenlose Render-Backend nachts schläft – der Aufruf weckt es auf.
+# Absicherung für den nächtlichen Sync: Das Backend läuft ihn selbst um 04:00 Uhr (IntervalsNightlySchedule).
+# Dieser Ablauf stößt ihn vormittags noch einmal an – fällt der Lauf um 4 Uhr aus (etwa wegen eines Neustarts),
+# kommen Fahrten, Workouts und Schlafwerte trotzdem an. Doppelt schadet nicht. Per Hand startbar.
+# Bewusst nicht zur selben Zeit wie das Backend, damit sich die beiden Läufe nicht überschneiden.
 #
 # Benötigt das Repository-Secret INTERVALS_SYNC_TOKEN (gleicher Wert wie die Render-Umgebungsvariable).
 name: Nächtlicher intervals.icu-Sync
 
 on:
   schedule:
-    - cron: '0 3 * * *' # täglich 03:00 UTC (= 04:00 bzw. 05:00 Uhr in Berlin)
+    - cron: '17 8 * * *' # täglich 08:17 UTC (= 09:17 bzw. 10:17 Uhr in Berlin); GitHub startet oft später
   workflow_dispatch: # zusätzlich per Hand startbar (Tab "Actions" → "Run workflow")
 
 jobs:

@@ -10,8 +10,8 @@ import io.github.jakobfa.webtechproject.integration.intervals.IntervalsAutoSyncS
 import io.github.jakobfa.webtechproject.integration.intervals.IntervalsAutoSyncService.SyncAllResult;
 
 /**
- * Nächtlicher Sync für alle Nutzer mit Auto-Sync. Wird von GitHub Actions per Zeitplan aufgerufen
- * (das kostenlose Render-Backend schläft sonst und könnte selbst keinen Zeitplan ausführen).
+ * Nächtlicher Sync für alle Nutzer mit Auto-Sync. Läuft um 04:00 Uhr im Backend selbst (IntervalsNightlySchedule);
+ * GitHub Actions ruft ihn hier zusätzlich als Absicherung auf und zum Starten per Hand.
  *
  * Geschützt durch das Geheimnis INTERVALS_SYNC_TOKEN im Header "X-Sync-Token".
  */
