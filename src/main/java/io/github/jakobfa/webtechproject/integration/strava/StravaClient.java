@@ -126,6 +126,25 @@ public class StravaClient {
 		return streams == null ? java.util.Map.of() : streams;
 	}
 
+	/** GPS-Punkte einer Aktivität als [Breite, Länge]; leer ohne GPS (z. B. Rolle) */
+	public List<double[]> latlng(String accessToken, long activityId) {
+		tools.jackson.databind.JsonNode body = restClient.get()
+				.uri("/api/v3/activities/{id}/streams?keys=latlng&key_by_type=true", activityId)
+				.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+				.retrieve()
+				.body(tools.jackson.databind.JsonNode.class);
+		List<double[]> points = new java.util.ArrayList<>();
+		if (body == null) {
+			return points;
+		}
+		for (tools.jackson.databind.JsonNode point : body.path("latlng").path("data")) {
+			if (point.size() == 2 && point.get(0).isNumber() && point.get(1).isNumber()) {
+				points.add(new double[] { point.get(0).asDouble(), point.get(1).asDouble() });
+			}
+		}
+		return points;
+	}
+
 	public StravaProfile profile(String accessToken) {
 		return restClient.get()
 				.uri("/api/v3/athlete")

@@ -378,6 +378,27 @@ public class StravaService {
 		}
 	}
 
+	/** GPS-Punkte einer Strava-Fahrt; leer ohne Verbindung, ohne GPS oder bei Fehlern */
+	public Optional<List<double[]>> route(Long userId, long stravaActivityId) {
+		if (!isConfigured()) {
+			return Optional.empty();
+		}
+		var connection = repository.findByOwnerId(userId);
+		if (connection.isEmpty()) {
+			return Optional.empty();
+		}
+		try {
+			String accessToken = validAccessToken(userId, connection.get());
+			if (accessToken == null) {
+				return Optional.empty();
+			}
+			return Optional.of(client.latlng(accessToken, stravaActivityId));
+		} catch (RestClientException e) {
+			log.warn("Strava-Route für Nutzer {} nicht abrufbar: {}", userId, e.getMessage());
+			return Optional.empty();
+		}
+	}
+
 	private static List<Double> dataOf(StravaClient.Stream stream) {
 		return stream == null ? null : stream.data();
 	}
