@@ -47,6 +47,7 @@ Resend (Mailversand, EU). Strava-Daten selbst liegen nur bei Render.
 
 Standardstufe: höchstens 10 registrierte Strava-Nutzer, danach höchstens 9.999. Vor dem Erhöhen der Grenze
 Antrag bei Strava und Prüfung der dort genannten Bedingungen (u. a. Strava-Abo).
+Im Code: `STRAVA_MAX_ATHLETES` (Standard 10). Sind alle Plätze belegt, zeigt die App einen Hinweis statt des Verbinden-Knopfs.
 
 ### Presse (Policy §4.6)
 

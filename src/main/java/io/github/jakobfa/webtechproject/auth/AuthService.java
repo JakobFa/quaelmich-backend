@@ -57,6 +57,14 @@ public class AuthService {
 		return user;
 	}
 
+	/** Konto mit bestätigter E-Mail-Adresse aus der offenen Registrierung, siehe {@link EmailConfirmationService} */
+	@Transactional
+	AppUser createConfirmed(String email, String passwordHash) {
+		AppUser user = userRepository.save(new AppUser(email, passwordHash, clock.instant()));
+		notifier.newRegistration(user, null);
+		return user;
+	}
+
 	/** Leer, wenn E-Mail unbekannt oder Passwort falsch – bewusst ohne zu verraten, was davon. */
 	public Optional<AppUser> authenticate(String email, String password) {
 		return userRepository.findByEmail(normalize(email))
@@ -67,7 +75,7 @@ public class AuthService {
 		return userRepository.findById(id);
 	}
 
-	private static String normalize(String email) {
+	static String normalize(String email) {
 		return email.trim().toLowerCase(Locale.ROOT);
 	}
 

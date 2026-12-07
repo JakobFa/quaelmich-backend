@@ -25,6 +25,9 @@ public class RateLimiter {
 	}
 
 	public static final Limit REGISTER = new Limit(5, Duration.ofHours(1));
+	/** Bestätigungsmails: pro Adresse, damit niemand Fremde zuspammt, und insgesamt, damit Bots das Mail-Kontingent nicht aufbrauchen */
+	public static final Limit CONFIRM_MAIL_PER_EMAIL = new Limit(3, Duration.ofHours(1));
+	public static final Limit CONFIRM_MAIL_TOTAL = new Limit(50, Duration.ofDays(1));
 	public static final Limit LOGIN = new Limit(10, Duration.ofMinutes(15));
 	public static final Limit RESET_REQUEST_PER_IP = new Limit(5, Duration.ofHours(1));
 	public static final Limit RESET_REQUEST_PER_EMAIL = new Limit(3, Duration.ofHours(1));

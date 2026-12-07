@@ -37,7 +37,7 @@ public class PasswordResetService {
 	private final PasswordEncoder passwordEncoder;
 	private final MailService mailService;
 	private final Clock clock;
-	private final SecureRandom random = new SecureRandom();
+	private static final SecureRandom RANDOM = new SecureRandom();
 
 	public PasswordResetService(AppUserRepository userRepository, PasswordResetTokenRepository tokenRepository,
 			PasswordEncoder passwordEncoder, MailService mailService, Clock clock) {
@@ -80,9 +80,9 @@ public class PasswordResetService {
 		user.setPasswordChangedAt(now.truncatedTo(ChronoUnit.SECONDS));
 	}
 
-	private String newToken() {
+	static String newToken() {
 		byte[] bytes = new byte[32];
-		random.nextBytes(bytes);
+		RANDOM.nextBytes(bytes);
 		return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 	}
 

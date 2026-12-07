@@ -11,10 +11,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import io.github.jakobfa.webtechproject.repository.AppUserRepository;
 
 /**
  * Einladungscodes vom Betreiber: jeder Code gilt einmal und 14 Tage. Standardmäßig braucht jede Registrierung
- * einen offenen Code; nur mit REGISTRATION_INVITE_ONLY=false ist sie offen (z. B. lokal zum Testen).
+ * einen offenen Code; nur mit REGISTRATION_INVITE_ONLY=false ist sie offen – und auch dann nur, bis es
+ * REGISTRATION_MAX_USERS Konten gibt. Danach geht es wieder nur mit Code.
  */
 @Service
 public class InvitationService {
@@ -31,17 +33,28 @@ public class InvitationService {
 	private final InvitationRepository repository;
 	private final Clock clock;
 	private final boolean inviteOnly;
+	private final AppUserRepository users;
+	private final long maxUsers;
 	private final SecureRandom random = new SecureRandom();
 
-	public InvitationService(InvitationRepository repository, Clock clock,
-			@Value("${app.registration.invite-only:true}") boolean inviteOnly) {
+	public InvitationService(InvitationRepository repository, AppUserRepository users, Clock clock,
+			@Value("${app.registration.invite-only:true}") boolean inviteOnly,
+			@Value("${app.registration.max-users:100}") long maxUsers) {
+		this.users = users;
+		this.maxUsers = maxUsers;
 		this.repository = repository;
 		this.clock = clock;
 		this.inviteOnly = inviteOnly;
 	}
 
-	public boolean isInviteOnly() {
-		return inviteOnly;
+	/** Braucht eine Registrierung gerade einen Code? */
+	public boolean isInviteRequired() {
+		return inviteOnly || isFull();
+	}
+
+	/** Registrierung ist offen, aber alle freien Plätze sind vergeben */
+	public boolean isFull() {
+		return !inviteOnly && users.count() >= maxUsers;
 	}
 
 	/** @param note z. B. "für Lina" – nur zur eigenen Übersicht */
@@ -79,7 +92,7 @@ public class InvitationService {
 	 */
 	@Transactional
 	public Optional<Invitation> redeemIfRequired(String code) {
-		if (!inviteOnly) {
+		if (!isInviteRequired()) {
 			return Optional.empty();
 		}
 		if (code == null || code.isBlank()) {
