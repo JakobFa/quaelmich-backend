@@ -42,11 +42,13 @@ public class StravaController {
 	/**
 	 * @param available ist Strava auf dem Server eingerichtet?
 	 * @param clientId  öffentliche ID der Strava-App (fürs Weiterleiten zu Strava)
+	 * @param full      alle Strava-Plätze sind belegt, dieser Nutzer kann sich gerade nicht verbinden
 	 * @param canWriteActivities hat Strava das Bearbeiten von Aktivitäten erlaubt (activity:write)?
 	 * @param writeDescriptions  Training in die Beschreibung bestätigter Fahrten schreiben
 	 */
 	public record StatusResponse(boolean available, String clientId, boolean connected, String athleteName,
-			Instant connectedAt, boolean canWriteActivities, boolean writeDescriptions, boolean uploadRides) {
+			Instant connectedAt, boolean canWriteActivities, boolean writeDescriptions, boolean uploadRides,
+			boolean full) {
 	}
 
 	public record DescriptionSetting(boolean enabled) {
@@ -63,7 +65,7 @@ public class StravaController {
 		return statusOf(CurrentUser.id(jwt));
 	}
 
-	/** 503 ohne Strava-App auf dem Server, 422 wenn Strava den Code ablehnt, 502 wenn Strava nicht erreichbar ist */
+	/** 409 wenn alle Strava-Plätze belegt sind, 503 ohne Strava-App auf dem Server, 422 wenn Strava den Code ablehnt, 502 wenn Strava nicht erreichbar ist */
 	@PostMapping(path = "/me/strava")
 	public ResponseEntity<StatusResponse> connect(@AuthenticationPrincipal Jwt jwt,
 			@Valid @RequestBody ConnectRequest request) {
@@ -73,6 +75,9 @@ public class StravaController {
 			return ResponseEntity.ok(statusOf(userId));
 		} catch (NotConfiguredException e) {
 			return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+		} catch (StravaService.AthleteLimitException | HttpClientErrorException.Forbidden e) {
+			// 403 von Strava: Dort ist die Grenze der App schon erreicht, auch wenn wir weniger zählen
+			return ResponseEntity.status(HttpStatus.CONFLICT).build();
 		} catch (HttpClientErrorException e) {
 			return ResponseEntity.unprocessableContent().build();
 		} catch (RestClientException e) {
@@ -138,7 +143,8 @@ public class StravaController {
 				connection.map(StravaConnection::getConnectedAt).orElse(null),
 				connection.map(StravaConnection::canWriteActivities).orElse(false),
 				connection.map(StravaConnection::isWriteDescriptions).orElse(false),
-				connection.map(StravaConnection::isUploadRides).orElse(false));
+				connection.map(StravaConnection::isUploadRides).orElse(false),
+				available && stravaService.isFullFor(userId));
 	}
 
 }

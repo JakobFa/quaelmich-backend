@@ -60,6 +60,10 @@ public class StravaService {
 	public static class NotConfiguredException extends RuntimeException {
 	}
 
+	/** Wird geworfen, wenn schon so viele Personen verbunden sind, wie Strava der App erlaubt. */
+	public static class AthleteLimitException extends RuntimeException {
+	}
+
 	private static final Logger log = LoggerFactory.getLogger(StravaService.class);
 	/** Token schon kurz vor Ablauf erneuern */
 	private static final long REFRESH_MARGIN_SECONDS = 300;
@@ -102,6 +106,11 @@ public class StravaService {
 		return properties.clientId();
 	}
 
+	/** Sind alle Strava-Plätze belegt? Wer schon verbunden ist, behält seinen Platz. */
+	public boolean isFullFor(Long userId) {
+		return repository.findByOwnerId(userId).isEmpty() && repository.count() >= properties.maxAthletes();
+	}
+
 	public Optional<StravaConnection> findByOwner(Long userId) {
 		return repository.findByOwnerId(userId);
 	}
@@ -138,6 +147,9 @@ public class StravaService {
 	public StravaConnection connect(Long userId, String code, String scope, String purpose) {
 		if (!isConfigured()) {
 			throw new NotConfiguredException();
+		}
+		if (isFullFor(userId)) {
+			throw new AthleteLimitException();
 		}
 		StravaClient.TokenResponse tokens = client.exchangeCode(code);
 		StravaConnection connection = repository.findByOwnerId(userId).orElseGet(() -> {

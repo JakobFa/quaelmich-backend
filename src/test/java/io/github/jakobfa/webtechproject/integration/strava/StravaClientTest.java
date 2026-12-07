@@ -29,7 +29,7 @@ class StravaClientTest {
 	void setUp() {
 		RestClient.Builder builder = RestClient.builder();
 		server = MockRestServiceServer.bindTo(builder).build();
-		client = new StravaClient(new StravaProperties("https://www.strava.com", "12345", "geheim"), builder);
+		client = new StravaClient(new StravaProperties("https://www.strava.com", "12345", "geheim", 10), builder);
 	}
 
 	@Test

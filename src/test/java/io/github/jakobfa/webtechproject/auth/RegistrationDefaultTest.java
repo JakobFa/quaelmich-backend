@@ -20,6 +20,7 @@ class RegistrationDefaultTest {
 		}
 
 		assertThat(main.getProperty("app.registration.invite-only")).isEqualTo("${REGISTRATION_INVITE_ONLY:true}");
+		assertThat(main.getProperty("app.registration.confirm-email")).isEqualTo("${REGISTRATION_CONFIRM_EMAIL:true}");
 	}
 
 }

@@ -41,7 +41,7 @@ Voraussetzungen: Java 25 und ein laufendes PostgreSQL.
 2. Backend starten, mit offener Registrierung ohne Einladungscode:
 
    ```bash
-   REGISTRATION_INVITE_ONLY=false ./gradlew bootRun
+   REGISTRATION_INVITE_ONLY=false REGISTRATION_CONFIRM_EMAIL=false ./gradlew bootRun
    ```
 
 3. Prüfen: <http://localhost:8080/workouts> zeigt die Workout-Bibliothek als JSON.
@@ -58,9 +58,12 @@ Lokal ist keine davon Pflicht. Geheimnisse stehen nur in Umgebungsvariablen, nie
 | `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Zugang zur Datenbank | Name des Systembenutzers, leeres Passwort |
 | `JWT_SECRET` | Signiert die Logins, mindestens 32 Zeichen | zufällig, Logins gelten bis zum Neustart |
 | `REGISTRATION_INVITE_ONLY` | Registrierung nur mit Einladungscode | `true` |
+| `REGISTRATION_MAX_USERS` | Offene Registrierung: ab so vielen Konten nur noch mit Einladungscode | `100` |
+| `REGISTRATION_CONFIRM_EMAIL` | Offene Registrierung: Konto erst nach dem Link aus der Mail | `true` |
 | `CORS_ALLOWED_ORIGINS` | Erlaubte Frontend-Adressen | `http://localhost:5173` und die Live-Adressen |
 | `INTERVALS_ENCRYPTION_KEY` | Verschlüsselt gespeicherte Zugänge zu Strava und intervals.icu (32 Byte, Base64) | zufällig, Verbindungen gelten bis zum Neustart |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` | Zugang zur Strava-API | Strava ist aus |
+| `STRAVA_MAX_ATHLETES` | So viele Personen können Strava verbinden | `10` |
 | `MAIL_API_KEY` | Mailversand über Resend | Mails stehen nur im Log |
 
 Weitere Einstellungen sind in [application.properties](src/main/resources/application.properties) erklärt.

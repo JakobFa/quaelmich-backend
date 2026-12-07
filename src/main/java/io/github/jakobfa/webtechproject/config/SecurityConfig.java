@@ -56,8 +56,8 @@ public class SecurityConfig {
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-						.requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login", "/auth/password-reset",
-								"/auth/password-reset/confirm").permitAll()
+						.requestMatchers(HttpMethod.POST, "/auth/register", "/auth/register/confirm", "/auth/login",
+								"/auth/password-reset", "/auth/password-reset/confirm").permitAll()
 						// prüft selbst ein eigenes Geheimnis (X-Sync-Token), siehe InternalSyncController
 						.requestMatchers(HttpMethod.POST, "/internal/intervals/sync-all").permitAll()
 						// prüfen selbst das Geheimnis (X-Admin-Token), siehe InternalInvitationController, FeedbackController und NewsletterController
