@@ -403,6 +403,39 @@ public class StravaService {
 		return stream == null ? null : stream.data();
 	}
 
+	/** So viele Seiten à 200 Aktivitäten holt die Vorgeschichte höchstens */
+	static final int HISTORY_MAX_PAGES = 5;
+
+	/**
+	 * Fahrten eines längeren Zeitraums für die Vorgeschichte der Formkurve, mit TSS aus den eigenen Profilwerten.
+	 * Wird nicht gespeichert – nur der daraus berechnete Startwert. Leer, wenn Strava nicht antwortet.
+	 */
+	public Optional<List<RecordedActivity>> historyRides(Long userId, LocalDate from, LocalDate to, Integer ftp,
+			Integer thresholdHeartRate) {
+		if (!isConfigured()) {
+			return Optional.empty();
+		}
+		var connection = repository.findByOwnerId(userId);
+		if (connection.isEmpty()) {
+			return Optional.empty();
+		}
+		try {
+			String accessToken = validAccessToken(userId, connection.get());
+			if (accessToken == null) {
+				return Optional.empty();
+			}
+			Instant after = from.atStartOfDay(clock.getZone()).toInstant();
+			Instant before = to.plusDays(1).atStartOfDay(clock.getZone()).toInstant();
+			return Optional.of(client.listAllActivities(accessToken, after, before, HISTORY_MAX_PAGES).stream()
+					.filter(StravaActivity::isUsable)
+					.map(activity -> activity.toRecordedActivity(ftp, thresholdHeartRate))
+					.toList());
+		} catch (RestClientException e) {
+			log.warn("Strava-Vorgeschichte für Nutzer {} nicht abrufbar: {}", userId, e.getMessage());
+			return Optional.empty();
+		}
+	}
+
 	public Optional<List<RecordedActivity>> recentRides(Long userId, LocalDate from, LocalDate to, Integer ftp,
 			Integer thresholdHeartRate) {
 		if (!isConfigured()) {

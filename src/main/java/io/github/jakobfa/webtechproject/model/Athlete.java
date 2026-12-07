@@ -1,5 +1,6 @@
 package io.github.jakobfa.webtechproject.model;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.hibernate.annotations.ColumnDefault;
@@ -211,6 +212,29 @@ public class Athlete {
 	@JsonIgnore
 	public boolean hasEventGoal() {
 		return trainingGoal == null || trainingGoal.needsEvent();
+	}
+
+	// ---------- Startwert der Formkurve (setzt nur quaelmich, nie der Nutzer) ----------
+
+	/**
+	 * Fitness und Ermüdung am Ende dieses Tages, aus allen Fahrten bis dahin berechnet. Die Formkurve startet
+	 * hier statt bei null – so zählt auch die Vorgeschichte vor dem Planstart und alles, was älter ist als das
+	 * Importfenster (Strava-Fahrten müssen wir danach löschen, nur die daraus berechneten Werte bleiben).
+	 */
+	@JsonIgnore
+	private LocalDate loadAnchorDate;
+
+	@JsonIgnore
+	private Double loadAnchorFitness;
+
+	@JsonIgnore
+	private Double loadAnchorFatigue;
+
+	/** Startwert verwerfen, z. B. weil sich FTP oder Schwellenpuls geändert haben – er wird neu berechnet */
+	public void clearLoadAnchor() {
+		loadAnchorDate = null;
+		loadAnchorFitness = null;
+		loadAnchorFatigue = null;
 	}
 
 	@Valid

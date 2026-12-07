@@ -71,6 +71,12 @@ public class AthleteService {
 	}
 
 	private Athlete update(Athlete existing, Athlete changes) {
+		// andere FTP oder anderer Schwellenpuls → jede Fahrt hat einen anderen TSS: Startwert der Formkurve neu
+		if (!java.util.Objects.equals(existing.getFtp(), changes.getFtp())
+				|| !java.util.Objects.equals(existing.getThresholdHeartRate(), changes.getThresholdHeartRate())
+				|| !java.util.Objects.equals(existing.getMaxHeartRate(), changes.getMaxHeartRate())) {
+			existing.clearLoadAnchor();
+		}
 		existing.setFtp(changes.getFtp());
 		Integer suggested = existing.getSuggestedFtp();
 		if (existing.getFtp() != null && suggested != null
