@@ -13,6 +13,7 @@ import io.github.jakobfa.webtechproject.model.Event;
 import io.github.jakobfa.webtechproject.model.ExtraRide;
 import io.github.jakobfa.webtechproject.model.Phase;
 import io.github.jakobfa.webtechproject.model.PlannedWorkout;
+import io.github.jakobfa.webtechproject.model.SkipReason;
 import io.github.jakobfa.webtechproject.model.TrainingPlan;
 
 class ProgressServiceTest {
@@ -192,6 +193,76 @@ class ProgressServiceTest {
 		assertThat(chronic).as("Basis ≈ geplantes Wochenpensum").isBetween(230, 260);
 		// wer am ersten Tag gleich das Doppelte fährt, bekommt eine Warnung
 		assertThat(ProgressService.statusOf(230, 470, chronic)).isEqualTo(ProgressService.LoadStatus.TOO_MUCH);
+	}
+
+
+	@Test
+	void stayingWithinThePlanIsNeverTooMuch() {
+		// langer Samstag: 8 % über dem Plan, aber weit über dem (zu niedrigen) Schnitt → im Rahmen
+		assertThat(ProgressService.statusOf(376, 406, 270)).isEqualTo(ProgressService.LoadStatus.ON_TRACK);
+		// deutlich über dem Plan und über dem Gewohnten → weiterhin eine Warnung
+		assertThat(ProgressService.statusOf(250, 450, 250)).isEqualTo(ProgressService.LoadStatus.TOO_MUCH);
+		// ohne Plan in der Woche (Ruhephase) zählt nur der Schnitt
+		assertThat(ProgressService.statusOf(0, 400, 200)).isEqualTo(ProgressService.LoadStatus.TOO_MUCH);
+	}
+
+	@Test
+	void sickDaysDoNotDragTheChronicBaselineDown() {
+		var plan = planFrom(TODAY.minusWeeks(10));
+		java.util.List<PlannedWorkout> healthy = new java.util.ArrayList<>();
+		java.util.List<PlannedWorkout> withCold = new java.util.ArrayList<>();
+		for (int day = 27; day >= 1; day -= 2) {
+			healthy.add(done(TODAY.minusDays(day), 70));
+			if (day >= 15 && day <= 21) {
+				PlannedWorkout sick = planned(TODAY.minusDays(day), false); // eine Woche erkältet
+				sick.setSkipReason(SkipReason.SICK);
+				withCold.add(sick);
+			} else {
+				withCold.add(done(TODAY.minusDays(day), 70));
+			}
+		}
+
+		int normal = service.chronicWeekly(plan, healthy, java.util.List.of(), TODAY);
+		int afterCold = service.chronicWeekly(plan, withCold, java.util.List.of(), TODAY);
+
+		assertThat(afterCold).as("die kranke Woche zählt nicht mit").isCloseTo(normal, org.assertj.core.data.Offset.offset(15));
+	}
+
+	@Test
+	void restDaysOfAHealthyAthleteStillCount() {
+		// wer selten fährt (2× pro Woche), hat einen niedrigen Schnitt – Ruhetage sind keine Krankheit
+		var plan = planFrom(TODAY.minusWeeks(10));
+		java.util.List<PlannedWorkout> twiceAWeek = new java.util.ArrayList<>();
+		for (int day = 27; day >= 1; day -= 4) {
+			twiceAWeek.add(done(TODAY.minusDays(day), 80));
+		}
+
+		int chronic = service.chronicWeekly(plan, twiceAWeek, java.util.List.of(), TODAY);
+
+		assertThat(chronic).isEqualTo(ProgressService.MIN_CHRONIC_WEEKLY); // 7 × 80 / 4 Wochen = 140 → Mindestwert
+	}
+
+	@Test
+	void anOngoingIllnessCountsUntilToday() {
+		var plan = planFrom(TODAY.minusWeeks(10));
+		plan.setSickSince(TODAY.minusDays(2));
+
+		assertThat(ProgressService.absentDays(plan, java.util.List.of(), TODAY.minusDays(27), TODAY))
+				.containsExactlyInAnyOrder(TODAY.minusDays(2), TODAY.minusDays(1), TODAY);
+	}
+
+	@Test
+	void almostOnlySickFallsBackToThePlannedLoad() {
+		var plan = planFrom(TODAY.minusWeeks(10));
+		plan.setSickSince(TODAY.minusDays(25));
+		java.util.List<PlannedWorkout> ahead = new java.util.ArrayList<>();
+		for (int day = 0; day < 28; day += 2) {
+			ahead.add(planned(TODAY.plusDays(day), false)); // ≈ 255/Woche geplant
+		}
+
+		int chronic = service.chronicWeekly(plan, ahead, java.util.List.of(), TODAY);
+
+		assertThat(chronic).isBetween(230, 260);
 	}
 
 }

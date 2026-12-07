@@ -110,6 +110,32 @@ public class StravaClient {
 		return activities == null ? List.of() : activities;
 	}
 
+	/**
+	 * Alle Aktivitäten im Zeitraum, Seite für Seite (für die Vorgeschichte: über Monate sind es mehr als eine
+	 * Seite). Höchstens maxPages Seiten à 200.
+	 */
+	public List<StravaActivity> listAllActivities(String accessToken, Instant after, Instant before, int maxPages) {
+		final int perPage = 200;
+		List<StravaActivity> all = new java.util.ArrayList<>();
+		for (int page = 1; page <= maxPages; page++) {
+			List<StravaActivity> activities = restClient.get()
+					.uri("/api/v3/athlete/activities?after={after}&before={before}&per_page={perPage}&page={page}",
+							after.getEpochSecond(), before.getEpochSecond(), perPage, page)
+					.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+					.retrieve()
+					.body(new ParameterizedTypeReference<List<StravaActivity>>() {
+					});
+			if (activities == null || activities.isEmpty()) {
+				break;
+			}
+			all.addAll(activities);
+			if (activities.size() < perPage) {
+				break;
+			}
+		}
+		return all;
+	}
+
 	/** Ein Datenstrom einer Aktivität (key_by_type=true): {"watts": {"data": [...]}, ...} */
 	@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
 	public record Stream(List<Double> data) {

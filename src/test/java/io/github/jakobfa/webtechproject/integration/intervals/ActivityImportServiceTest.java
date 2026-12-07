@@ -57,7 +57,7 @@ class ActivityImportServiceTest {
 	private final ActivityImportService service = new ActivityImportService(connectionService, client,
 			strava, athleteService, repository, extraRides, new PlanAdaptationService(library), library,
 			intervalAccuracy, mock(io.github.jakobfa.webtechproject.service.TrainingPlanService.class), descriptions,
-			CLOCK, new io.github.jakobfa.webtechproject.service.AiModeGuard());
+			CLOCK, new io.github.jakobfa.webtechproject.service.AiModeGuard(), mock(LoadAnchorService.class));
 
 	@BeforeEach
 	void connectedUserWithProfile() {

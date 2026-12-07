@@ -70,6 +70,7 @@ public class ActivityImportService {
 	private final io.github.jakobfa.webtechproject.service.StravaDescriptionService stravaDescription;
 	private final Clock clock;
 	private final AiModeGuard aiMode;
+	private final LoadAnchorService loadAnchors;
 
 	public ActivityImportService(IntervalsConnectionService connectionService, IntervalsIcuClient client,
 			StravaService stravaService, AthleteService athleteService,
@@ -77,8 +78,9 @@ public class ActivityImportService {
 			PlanAdaptationService adaptation, WorkoutLibrary library, IntervalAccuracyService intervalAccuracy,
 			TrainingPlanService planService,
 			io.github.jakobfa.webtechproject.service.StravaDescriptionService stravaDescription, Clock clock,
-			AiModeGuard aiMode) {
+			AiModeGuard aiMode, LoadAnchorService loadAnchors) {
 		this.aiMode = aiMode;
+		this.loadAnchors = loadAnchors;
 		this.planService = planService;
 		this.stravaDescription = stravaDescription;
 		this.intervalAccuracy = intervalAccuracy;
@@ -291,6 +293,11 @@ public class ActivityImportService {
 
 		// neue Fahrten verändern, was gefahren wurde: der Rest des Plans richtet sich danach
 		planService.adaptToActuals(athleteId);
+		// Startwert der Formkurve nachziehen – nur wenn alle verbundenen Quellen geantwortet haben (sonst fehlen
+		// im Importfenster gerade Fahrten)
+		if ((credentials.isEmpty() || intervalsAnswered) && (!strava || stravaRides.isPresent())) {
+			loadAnchors.refresh(athlete.get(), userId, credentials, strava, today);
+		}
 		// Strava-Beschreibung erst nach dem Speichern schreiben (läuft im Hintergrund und liest neu)
 		if (!confirmedFromPlayer.isEmpty()) {
 			Runnable describe = () -> confirmedFromPlayer.forEach(id -> stravaDescription.refresh(userId, id));

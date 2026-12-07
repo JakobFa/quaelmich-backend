@@ -74,4 +74,51 @@ class FormServiceTest {
 		assertThat(curve.days().get(0).tss()).isEqualTo(ProgressService.estimate(60)).isPositive();
 	}
 
+
+	@Test
+	void withAnAnchorTheCurveStartsFromItInsteadOfZero() {
+		PlannedWorkout ridden = sweetSpot(TODAY.minusDays(1));
+		ridden.setActualTss(60);
+		PlannedWorkout beforeAnchor = sweetSpot(TODAY.minusDays(20));
+		beforeAnchor.setActualTss(500); // steckt schon im Startwert, darf nicht noch einmal zählen
+		var anchor = new FormService.LoadAnchor(TODAY.minusDays(10), 50, 70);
+
+		var curve = service.curve(List.of(beforeAnchor, ridden), List.of(), TODAY, TODAY, anchor);
+
+		assertThat(curve.days().getFirst().date()).isEqualTo(TODAY.minusDays(9));
+		assertThat(curve.days().getFirst().form()).isEqualTo(-20.0); // 50 − 70 vom Startwert
+		assertThat(curve.today().fitness()).as("Fitness fällt langsam von 50").isBetween(38.0, 50.0);
+		assertThat(curve.today().fatigue()).as("Ermüdung fällt schnell").isLessThan(30.0);
+	}
+
+	@Test
+	void advanceMatchesTheCurve() {
+		List<PlannedWorkout> done = new ArrayList<>();
+		for (int i = 30; i >= 1; i -= 2) {
+			PlannedWorkout workout = sweetSpot(TODAY.minusDays(i));
+			workout.setActualTss(80);
+			done.add(workout);
+		}
+		var anchor = new FormService.LoadAnchor(TODAY.minusDays(40), 30, 40);
+
+		var curve = service.curve(done, List.of(), TODAY, TODAY, anchor);
+		var advanced = FormService.advance(anchor, null, service.actualLoad(done, List.of()), TODAY.minusDays(1));
+
+		FormService.Day yesterday = curve.days().get(curve.days().size() - 2);
+		assertThat(advanced.fitness()).isCloseTo(yesterday.fitness(), org.assertj.core.data.Offset.offset(0.1));
+		assertThat(advanced.fatigue()).isCloseTo(yesterday.fatigue(), org.assertj.core.data.Offset.offset(0.1));
+	}
+
+	@Test
+	void anAnchorInTheFutureIsIgnored() {
+		PlannedWorkout ridden = sweetSpot(TODAY.minusDays(1));
+		ridden.setActualTss(60);
+
+		var curve = service.curve(List.of(ridden), List.of(), TODAY, TODAY,
+				new FormService.LoadAnchor(TODAY.plusDays(3), 50, 50));
+
+		assertThat(curve.days().getFirst().date()).isEqualTo(TODAY.minusDays(1));
+		assertThat(curve.days().getFirst().fitness()).isLessThan(5);
+	}
+
 }

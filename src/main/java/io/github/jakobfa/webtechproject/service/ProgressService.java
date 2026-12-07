@@ -5,9 +5,12 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
@@ -80,6 +83,8 @@ public class ProgressService {
 	 */
 	static final double A_BIT_MUCH_ACWR = 1.3;
 	static final double TOO_MUCH_ACWR = 1.5;
+	/** Bis zu so viel mehr als geplant ist im Rahmen – das gilt nie als "zu viel" */
+	static final double PLAN_TOLERANCE = 1.15;
 	/** So wenig Wochenbelastung nehmen wir mindestens als Basis an – sonst würde jede kleine Fahrt als Sprung gelten */
 	static final int MIN_CHRONIC_WEEKLY = 150;
 
@@ -266,16 +271,65 @@ public class ProgressService {
 	 * Chronischer Wochenschnitt: die tatsächliche Belastung der letzten 28 Tage, auf eine Woche gerechnet.
 	 * Für die Tage vor dem Trainingsstart (noch keine Historie) nehmen wir an, dass die geplante Belastung
 	 * der kommenden Wochen gefahren worden wäre – so wird der Schnitt beim Start nicht künstlich niedrig
-	 * (sonst sähe jede erste Woche wie ein großer Sprung aus). Nie unter {@link #MIN_CHRONIC_WEEKLY}.
+	 * (sonst sähe jede erste Woche wie ein großer Sprung aus). Krankheits-, Verletzungs- und Pausentage ohne
+	 * Training zählen nicht mit: Wer nach einer Erkältung wieder normal fährt, soll keine Warnung bekommen, nur
+	 * weil die kranken Tage den Schnitt gedrückt haben. Nie unter {@link #MIN_CHRONIC_WEEKLY}.
 	 */
 	int chronicWeekly(TrainingPlan plan, List<PlannedWorkout> workouts, List<ExtraRide> extras, LocalDate today) {
 		LocalDate chronicFrom = today.minusDays(CHRONIC_DAYS - 1L);
-		int done = doneLoad(workouts, extras, chronicFrom, today);
 		LocalDate planStart = plan.getStartDate();
 		long missingDays = Math.clamp(ChronoUnit.DAYS.between(chronicFrom, planStart), 0, CHRONIC_DAYS);
+		Set<LocalDate> excluded = new HashSet<>(absentDays(plan, workouts, chronicFrom, today));
+		Map<LocalDate, Integer> doneByDay = doneLoadByDay(workouts, extras, chronicFrom, today);
+		excluded.removeIf(date -> doneByDay.getOrDefault(date, 0) > 0 || date.isBefore(planStart));
+		int done = doneByDay.entrySet().stream().filter(entry -> !excluded.contains(entry.getKey()))
+				.mapToInt(Map.Entry::getValue).sum();
+		long countedDays = CHRONIC_DAYS - excluded.size();
 		double intendedWeekly = intendedWeekly(workouts, today);
+		if (countedDays - missingDays < MIN_COUNTED_DAYS && countedDays < CHRONIC_DAYS) {
+			// fast nur krank oder Pause: zu wenig Tage für einen Schnitt → das geplante Pensum
+			return Math.max(MIN_CHRONIC_WEEKLY, (int) Math.round(intendedWeekly));
+		}
 		double seeded = done + intendedWeekly / 7.0 * missingDays;
-		return Math.max(MIN_CHRONIC_WEEKLY, (int) Math.round(seeded / (CHRONIC_DAYS / 7.0)));
+		return Math.max(MIN_CHRONIC_WEEKLY, (int) Math.round(seeded / countedDays * 7));
+	}
+
+	/** So viele Tage mit Training (oder geplanter Ruhe) braucht der Schnitt mindestens, sonst gilt der Plan */
+	static final int MIN_COUNTED_DAYS = 7;
+	/** Lücke zwischen zwei Krankheitstagen, die noch als dieselbe Krankheit zählt (Ruhetage dazwischen) */
+	static final int SICK_GAP_DAYS = 3;
+
+	/**
+	 * Tage, an denen man krank, verletzt oder in Pause war: Einheiten mit diesem Ausfallgrund, die Ruhetage
+	 * zwischen ihnen und eine noch laufende Krankheit bis heute
+	 */
+	static Set<LocalDate> absentDays(TrainingPlan plan, List<PlannedWorkout> workouts, LocalDate from,
+			LocalDate to) {
+		java.util.TreeSet<LocalDate> marked = new java.util.TreeSet<>();
+		for (PlannedWorkout workout : workouts) {
+			SkipReason reason = workout.getSkipReason();
+			if (reason != null && (reason.needsGentleReturn() || reason == SkipReason.PAUSE)) {
+				marked.add(workout.getDate());
+			}
+		}
+		if (plan.getSickSince() != null) {
+			for (LocalDate date = plan.getSickSince(); !date.isAfter(to); date = date.plusDays(1)) {
+				marked.add(date);
+			}
+		}
+		Set<LocalDate> absent = new HashSet<>();
+		LocalDate previous = null;
+		for (LocalDate date : marked) {
+			if (previous != null && ChronoUnit.DAYS.between(previous, date) <= SICK_GAP_DAYS) {
+				for (LocalDate gap = previous.plusDays(1); gap.isBefore(date); gap = gap.plusDays(1)) {
+					absent.add(gap);
+				}
+			}
+			absent.add(date);
+			previous = date;
+		}
+		absent.removeIf(date -> date.isBefore(from) || date.isAfter(to));
+		return absent;
 	}
 
 	/** Geplante Wochenbelastung, an der sich der Trainierende orientiert: Schnitt der kommenden 4 Wochen */
@@ -290,18 +344,23 @@ public class ProgressService {
 
 	/** Tatsächlich gefahrene Belastung im Zeitraum: zugeordnete Fahrten, abgehakte Workouts, Zusatzfahrten */
 	private int doneLoad(List<PlannedWorkout> workouts, List<ExtraRide> extras, LocalDate from, LocalDate to) {
-		int sum = 0;
+		return doneLoadByDay(workouts, extras, from, to).values().stream().mapToInt(Integer::intValue).sum();
+	}
+
+	private Map<LocalDate, Integer> doneLoadByDay(List<PlannedWorkout> workouts, List<ExtraRide> extras,
+			LocalDate from, LocalDate to) {
+		Map<LocalDate, Integer> byDay = new HashMap<>();
 		for (PlannedWorkout workout : workouts) {
 			if (inWindow(workout.getDate(), from, to) && workout.getSkipReason() != SkipReason.PAUSE) {
-				sum += xpOf(workout);
+				byDay.merge(workout.getDate(), xpOf(workout), Integer::sum);
 			}
 		}
 		for (ExtraRide ride : extras) {
 			if (inWindow(ride.getDate(), from, to)) {
-				sum += xpOf(ride);
+				byDay.merge(ride.getDate(), xpOf(ride), Integer::sum);
 			}
 		}
-		return sum;
+		return byDay;
 	}
 
 	/** Geplante Belastung; dueOnly = nur was bis heute fällig war (für den Vergleich "hinter dem Plan") */
@@ -331,12 +390,18 @@ public class ProgressService {
 	/**
 	 * "Zu wenig" am Plan gemessen (hast du Einheiten ausgelassen?), "zu viel" am chronischen Schnitt (ACWR,
 	 * echte Überlastung). So gilt eine lockere Mehrfahrt in einer knapp geplanten Woche nicht als zu viel.
+	 * Wer im Rahmen des Plans bleibt (höchstens {@link #PLAN_TOLERANCE}-fach), fährt nie "zu viel": Den Sprung
+	 * hat dann der Plan so vorgesehen – sonst warnte die Karte genau dann, wenn man sich an den Plan hält.
 	 */
 	static LoadStatus statusOf(int planned, int actual, int chronicWeekly) {
 		if (planned == 0 && actual == 0) {
 			return LoadStatus.RESTING;
 		}
 		double acwr = (double) actual / Math.max(chronicWeekly, MIN_CHRONIC_WEEKLY);
+		boolean withinPlan = planned > 0 && actual <= planned * PLAN_TOLERANCE;
+		if (withinPlan) {
+			acwr = Math.min(acwr, A_BIT_MUCH_ACWR);
+		}
 		if (acwr > TOO_MUCH_ACWR) {
 			return LoadStatus.TOO_MUCH;
 		}
