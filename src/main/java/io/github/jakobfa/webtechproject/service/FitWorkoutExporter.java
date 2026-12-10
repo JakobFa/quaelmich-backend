@@ -1,5 +1,6 @@
 package io.github.jakobfa.webtechproject.service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Date;
@@ -44,6 +45,9 @@ public class FitWorkoutExporter {
 
 	/** so lang ist ein Treppenblock, in den eine Rampe zerlegt wird */
 	private static final int RAMP_BLOCK_SECONDS = 120;
+
+	/** FIT erlaubt höchstens 254 Byte je Text, eins davon für das Textende */
+	private static final int MAX_TEXT_BYTES = 253;
 
 	private final Clock clock;
 
@@ -102,12 +106,33 @@ public class FitWorkoutExporter {
 
 	private WorkoutMesg workoutMesg(Workout workout, int stepCount) {
 		WorkoutMesg mesg = new WorkoutMesg();
-		mesg.setWktName(workout.getTitle());
-		mesg.setWktDescription(workout.getDescription());
+		mesg.setWktName(fitText(workout.getTitle()));
+		mesg.setWktDescription(fitText(workout.getDescription()));
 		mesg.setSport(Sport.CYCLING);
 		mesg.setSubSport(SubSport.ROAD);
 		mesg.setNumValidSteps(stepCount);
 		return mesg;
+	}
+
+	/** Kürzt zu lange Texte mit "…", ohne ein Zeichen zu zerteilen (Umlaute und Emojis brauchen mehrere Byte) */
+	static String fitText(String text) {
+		if (text == null || utf8Length(text) <= MAX_TEXT_BYTES) {
+			return text;
+		}
+		int budget = MAX_TEXT_BYTES - utf8Length("…");
+		StringBuilder result = new StringBuilder();
+		for (int codePoint : text.codePoints().toArray()) {
+			budget -= utf8Length(Character.toString(codePoint));
+			if (budget < 0) {
+				break;
+			}
+			result.appendCodePoint(codePoint);
+		}
+		return result.toString().stripTrailing() + "…";
+	}
+
+	private static int utf8Length(String text) {
+		return text.getBytes(StandardCharsets.UTF_8).length;
 	}
 
 	private WorkoutStepMesg stepMesg(WorkoutStep step, int index, HeartRateTargets heartRate) {
