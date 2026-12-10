@@ -1,8 +1,11 @@
 package io.github.jakobfa.webtechproject.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
 
 import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -73,6 +76,31 @@ class FitWorkoutExporterTest {
 			assertThat(workout.getNumValidSteps()).isEqualTo(steps);
 		});
 		assertThat(decoded.steps()).hasSize(steps);
+	}
+
+	/** Eigene Workouts dürfen 500 Zeichen Beschreibung haben, eine .fit-Datei nur 254 Byte je Text */
+	@Test
+	void shortensTextsThatAreTooLongForFit() {
+		Workout original = library.findById(5L).orElseThrow();
+		Workout workout = spy(original);
+		doReturn("🚴".repeat(80)).when(workout).getTitle();
+		doReturn("Schön gleichmäßig über die Kuppe drücken. ".repeat(12).strip()).when(workout).getDescription();
+
+		byte[] bytes = exporter.export(workout);
+
+		assertThat(new Decode().checkFileIntegrity(new ByteArrayInputStream(bytes))).isTrue();
+		WorkoutMesg mesg = decode(bytes).workouts().getFirst();
+		assertThat(mesg.getWktDescription()).startsWith("Schön gleichmäßig über").endsWith("…");
+		assertThat(mesg.getWktDescription().getBytes(StandardCharsets.UTF_8)).hasSizeBetween(240, 254);
+		assertThat(mesg.getWktName()).matches("(🚴)+…");
+	}
+
+	@Test
+	void keepsTextsThatFitAndNeverSplitsACharacter() {
+		assertThat(FitWorkoutExporter.fitText(null)).isNull();
+		assertThat(FitWorkoutExporter.fitText("a".repeat(253))).isEqualTo("a".repeat(253));
+		assertThat(FitWorkoutExporter.fitText("a".repeat(254))).isEqualTo("a".repeat(250) + "…");
+		assertThat(FitWorkoutExporter.fitText("a".repeat(249) + "ü".repeat(9))).isEqualTo("a".repeat(249) + "…");
 	}
 
 	@Test
