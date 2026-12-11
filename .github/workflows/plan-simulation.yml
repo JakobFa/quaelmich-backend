@@ -36,7 +36,7 @@ jobs:
           java-version: 25
 
       - name: Gradle einrichten (mit Cache)
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
       - name: Zahlen der Vornacht holen (für "Änderungen gegenüber der Vornacht")
         run: |
