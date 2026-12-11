@@ -411,6 +411,46 @@ public class StravaService {
 		}
 	}
 
+	/** So viele Seiten à 100 Routen holt quaelmich höchstens */
+	static final int ROUTE_MAX_PAGES = 2;
+
+	/** Gespeicherte Routen aus Strava und ob private dabei sind (Erlaubnis read_all) */
+	public record StravaRoutes(List<StravaClient.StravaRoute> routes, boolean privateIncluded) {
+	}
+
+	/**
+	 * Die gespeicherten Routen des Nutzers bei Strava. Leer ohne Verbindung oder wenn Strava nicht antwortet. Wird
+	 * nicht gespeichert, nur kurz zwischengespeichert (siehe RouteService).
+	 */
+	public Optional<StravaRoutes> savedRoutes(Long userId) {
+		if (!isConfigured()) {
+			return Optional.empty();
+		}
+		var connection = repository.findByOwnerId(userId);
+		if (connection.isEmpty() || connection.get().getStravaAthleteId() == null) {
+			return Optional.empty();
+		}
+		try {
+			String accessToken = validAccessToken(userId, connection.get());
+			if (accessToken == null) {
+				return Optional.empty();
+			}
+			List<StravaClient.StravaRoute> all = new java.util.ArrayList<>();
+			for (int page = 1; page <= ROUTE_MAX_PAGES; page++) {
+				List<StravaClient.StravaRoute> routes = client.listRoutes(accessToken,
+						connection.get().getStravaAthleteId(), page, 100);
+				all.addAll(routes);
+				if (routes.size() < 100) {
+					break;
+				}
+			}
+			return Optional.of(new StravaRoutes(all, connection.get().canReadPrivateRoutes()));
+		} catch (RestClientException e) {
+			log.warn("Strava-Routen für Nutzer {} nicht abrufbar: {}", userId, e.getMessage());
+			return Optional.empty();
+		}
+	}
+
 	private static List<Double> dataOf(StravaClient.Stream stream) {
 		return stream == null ? null : stream.data();
 	}
