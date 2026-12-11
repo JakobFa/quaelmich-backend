@@ -52,6 +52,7 @@ public class AccountService {
 	private final io.github.jakobfa.webtechproject.health.HealthService health;
 	private final io.github.jakobfa.webtechproject.health.WellnessImportService wellness;
 	private final io.github.jakobfa.webtechproject.service.AiAssessmentService aiAssessments;
+	private final io.github.jakobfa.webtechproject.routes.OutdoorRouteService routes;
 
 	public AccountService(AppUserRepository users, PasswordEncoder passwordEncoder, AthleteRepository athletes,
 			TrainingPlanRepository plans, ExtraRideRepository extraRides, CustomWorkoutRepository customWorkouts,
@@ -63,7 +64,9 @@ public class AccountService {
 			io.github.jakobfa.webtechproject.mail.DeletionNotice deletionNotice,
 			io.github.jakobfa.webtechproject.health.HealthService health,
 			io.github.jakobfa.webtechproject.health.WellnessImportService wellness,
-			io.github.jakobfa.webtechproject.service.AiAssessmentService aiAssessments) {
+			io.github.jakobfa.webtechproject.service.AiAssessmentService aiAssessments,
+			io.github.jakobfa.webtechproject.routes.OutdoorRouteService routes) {
+		this.routes = routes;
 		this.aiAssessments = aiAssessments;
 		this.health = health;
 		this.wellness = wellness;
@@ -109,6 +112,7 @@ public class AccountService {
 			athletes.delete(athlete);
 		});
 		customWorkouts.deleteAll(customWorkouts.findByOwnerId(userId));
+		routes.deleteAllOf(userId); // eigene Runden aus GPX-Dateien
 		feedback.deleteAll(feedback.findByAuthorId(userId));
 		invitations.findByUsedById(userId).forEach(invitation -> invitation.setUsedBy(null));
 		resetTokens.deleteAll(resetTokens.findByUserId(userId));
@@ -136,6 +140,7 @@ public class AccountService {
 			});
 			data.put("eigeneWorkouts", customWorkouts.findByOwnerId(userId).stream()
 					.filter(workout -> !workout.isDeleted()).map(workout -> workout.toWorkout()).toList());
+			data.put("eigeneRunden", routes.savedOf(userId));
 			data.put("gesundheit", health.allOf(userId));
 			aiAssessments.current(userId).ifPresent(assessment -> data.put("einschaetzungDerKi", assessment));
 			data.put("feedback", feedback.findByAuthorId(userId).stream()

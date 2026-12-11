@@ -171,6 +171,28 @@ public class StravaClient {
 		return points;
 	}
 
+	/**
+	 * Eine gespeicherte Route aus Strava (GET /athletes/{id}/routes). type: 1 Rad, 6 Gravel, 7 MTB (2–5 Laufen,
+	 * Gehen …); sub_type: 1 Straße, 2 MTB, 3 Gravel, 4 Trail, 5 gemischt. Distanz und Höhenmeter in Metern.
+	 */
+	@JsonIgnoreProperties(ignoreUnknown = true)
+	public record StravaRoute(@JsonProperty("id_str") String id, String name, Double distance,
+			@JsonProperty("elevation_gain") Double elevationGain, Integer type,
+			@JsonProperty("sub_type") Integer subType, Boolean starred,
+			@JsonProperty("private") Boolean isPrivate) {
+	}
+
+	/** Die gespeicherten Routen des Athleten, eine Seite (private nur mit der Erlaubnis read_all) */
+	public List<StravaRoute> listRoutes(String accessToken, long athleteId, int page, int perPage) {
+		List<StravaRoute> routes = restClient.get()
+				.uri("/api/v3/athletes/{id}/routes?page={page}&per_page={perPage}", athleteId, page, perPage)
+				.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+				.retrieve()
+				.body(new ParameterizedTypeReference<List<StravaRoute>>() {
+				});
+		return routes == null ? List.of() : routes;
+	}
+
 	public StravaProfile profile(String accessToken) {
 		return restClient.get()
 				.uri("/api/v3/athlete")

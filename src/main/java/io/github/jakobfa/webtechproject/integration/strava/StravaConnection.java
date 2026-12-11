@@ -71,6 +71,11 @@ public class StravaConnection {
 		return scope != null && scope.contains("profile:read_all");
 	}
 
+	/** Private Routen sind nur mit read_all sichtbar (nicht zu verwechseln mit activity:read_all) */
+	public boolean canReadPrivateRoutes() {
+		return scope != null && java.util.Arrays.asList(scope.split(",")).contains("read_all");
+	}
+
 	/** Darf quaelmich Aktivitäten bearbeiten (Beschreibung)? */
 	public boolean canWriteActivities() {
 		return scope != null && scope.contains("activity:write");
