@@ -74,7 +74,7 @@ class MigrationTest {
 			// Kontext ist gestartet, also hat ddl-auto=validate nichts gefunden
 			List<String> versionen = jdbc.queryForList(
 					"SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank", String.class);
-			assertThat(versionen).startsWith("1", "2");
+			assertThat(versionen).startsWith("1", "2", "3");
 		}
 
 	}
@@ -92,10 +92,18 @@ class MigrationTest {
 		jdbc.execute("ALTER TABLE athlete DROP CONSTRAINT athlete_level_check");
 		jdbc.execute("ALTER TABLE athlete ADD CONSTRAINT athlete_level_check CHECK (level IN ('BEGINNER', 'HOBBY'))");
 
+		// Tabelle, die ddl-auto=update schon angelegt hat, bevor Flyway live ging (V3 muss das vertragen)
+		jdbc.execute("""
+				CREATE TABLE saved_route (distance_meters integer NOT NULL, elevation_gain_meters integer NOT NULL,
+				created_at timestamp(6) with time zone, id bigint NOT NULL PRIMARY KEY,
+				owner_id bigint NOT NULL REFERENCES app_user(id), name character varying(80) NOT NULL,
+				surface character varying(255) CHECK (surface IN ('ROAD', 'GRAVEL')))""");
+		jdbc.execute("CREATE SEQUENCE saved_route_seq START WITH 1 INCREMENT BY 50");
+
 		flyway(dataSource).migrate();
 
 		assertThat(jdbc.queryForList("SELECT version || ':' || type FROM flyway_schema_history ORDER BY installed_rank",
-				String.class)).containsExactly("1:BASELINE", "2:SQL");
+				String.class)).containsExactly("1:BASELINE", "2:SQL", "3:SQL");
 		assertThat(nullable(jdbc, "invitation", "created_by_id")).isTrue();
 		assertThat(nullable(jdbc, "athlete", "ftp")).isTrue();
 		assertThat(jdbc.queryForObject("""
