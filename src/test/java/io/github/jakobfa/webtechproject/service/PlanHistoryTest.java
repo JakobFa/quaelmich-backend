@@ -191,7 +191,7 @@ class PlanHistoryTest {
 		int longMinutes = LIBRARY.resolve(longRide.getWorkoutId(), longRide.getDurationMinutes()).orElseThrow()
 				.getDurationInMinutes();
 		// die lange Ausfahrt ist die längste Einheit und mehr als das Minimum der Nebentage
-		assertThat(longMinutes).isGreaterThan(PlanGenerator.MIN_CAPPED_RIDE);
+		assertThat(longMinutes).isGreaterThan(WeekPlanner.MIN_CAPPED_RIDE);
 		assertThat(longRide.getDate().getDayOfWeek()).isIn(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
 	}
 
@@ -331,15 +331,15 @@ class PlanHistoryTest {
 		Map<LocalDate, Integer> daily = dailyMinutesBefore(START, 28, 60); // 420 Minuten pro Woche
 		LocalDate dataStart = START.minusDays(28);
 
-		var load = PlanGenerator.rollingCap(daily, java.util.Set.of(), dataStart, START, Phase.BASE, false);
-		var recovery = PlanGenerator.rollingCap(daily, java.util.Set.of(), dataStart, START, Phase.RECOVERY, false);
-		var overreached = PlanGenerator.rollingCap(daily, java.util.Set.of(), dataStart, START, Phase.BASE, true);
+		var load = RiddenLoad.rollingCap(daily, java.util.Set.of(), dataStart, START, Phase.BASE, false);
+		var recovery = RiddenLoad.rollingCap(daily, java.util.Set.of(), dataStart, START, Phase.RECOVERY, false);
+		var overreached = RiddenLoad.rollingCap(daily, java.util.Set.of(), dataStart, START, Phase.BASE, true);
 
 		assertThat(load.weeklyCapMinutes()).isEqualTo(495); // 420 * 1,18
 		assertThat(recovery.weeklyCapMinutes()).isEqualTo(315); // 420 * 0,75
 		assertThat(overreached.weeklyCapMinutes()).isEqualTo(450); // kein Zuwachs, aber mindestens +30 min
-		assertThat(PlanGenerator.rollingCap(daily, java.util.Set.of(), dataStart, START, Phase.TAPER, false)).isNull();
-		assertThat(PlanGenerator.rollingCap(Map.of(), java.util.Set.of(), START.minusDays(1), START, Phase.BASE, false)).isNull();
+		assertThat(RiddenLoad.rollingCap(daily, java.util.Set.of(), dataStart, START, Phase.TAPER, false)).isNull();
+		assertThat(RiddenLoad.rollingCap(Map.of(), java.util.Set.of(), START.minusDays(1), START, Phase.BASE, false)).isNull();
 	}
 
 	@Test
@@ -349,24 +349,24 @@ class PlanHistoryTest {
 		LocalDate dataStart = START.minusDays(28);
 
 		// der Tag zählt höchstens als 6 Stunden: (27 * 60 + 360) * 7 / 28 = 495 statt 585 Minuten pro Woche
-		assertThat(PlanGenerator.baselineWeeklyMinutes(daily, java.util.Set.of(), dataStart, START)).isEqualTo(495.0);
-		var cap = PlanGenerator.rollingCap(daily, java.util.Set.of(), dataStart, START, Phase.BASE, false);
+		assertThat(RiddenLoad.baselineWeeklyMinutes(daily, java.util.Set.of(), dataStart, START)).isEqualTo(495.0);
+		var cap = RiddenLoad.rollingCap(daily, java.util.Set.of(), dataStart, START, Phase.BASE, false);
 		assertThat(cap.weeklyCapMinutes()).isEqualTo(584); // 495 * 1,18, nicht 585 * 1,18 = 690
 	}
 
 	@Test
 	void aShortStartWeekIsExtrapolatedNotTreatedAsAWeakWeek() {
 		Map<LocalDate, Integer> daily = Map.of(START.minusDays(1), 60, START.minusDays(2), 60, START.minusDays(3), 60);
-		var cap = PlanGenerator.rollingCap(daily, java.util.Set.of(), START.minusDays(3), START, Phase.BASE, false);
+		var cap = RiddenLoad.rollingCap(daily, java.util.Set.of(), START.minusDays(3), START, Phase.BASE, false);
 		// mit erst gut einer halben Woche Daten ist der erlaubte Zuwachs klein (ca. +7 %), nicht der volle
 		assertThat(cap.weeklyCapMinutes()).isBetween(420 + 30, 495);
 	}
 
 	@Test
 	void theAllowedGrowthIsSmallWithLittleDataAndReachesTheFullRatioAfterAboutThreeWeeks() {
-		assertThat(PlanGenerator.steadyGrowthRatio(1)).isBetween(1.09, 1.11);
-		assertThat(PlanGenerator.steadyGrowthRatio(2)).isBetween(1.14, 1.17);
-		assertThat(PlanGenerator.steadyGrowthRatio(4)).isGreaterThan(PlanGenerator.ACUTE_CHRONIC_RATIO);
+		assertThat(RiddenLoad.steadyGrowthRatio(1)).isBetween(1.09, 1.11);
+		assertThat(RiddenLoad.steadyGrowthRatio(2)).isBetween(1.14, 1.17);
+		assertThat(RiddenLoad.steadyGrowthRatio(4)).isGreaterThan(RiddenLoad.ACUTE_CHRONIC_RATIO);
 	}
 
 	@Test
@@ -430,10 +430,10 @@ class PlanHistoryTest {
 	@Test
 	void doneHardWorkoutsAreRemovedFromTheWeeksList() {
 		var list = List.of(WorkoutType.TEMPO, WorkoutType.VO2MAX);
-		assertThat(PlanGenerator.withoutDoneHard(list, List.of(WorkoutType.TEMPO))).containsExactly(WorkoutType.VO2MAX);
+		assertThat(PlanProgression.withoutDoneHard(list, List.of(WorkoutType.TEMPO))).containsExactly(WorkoutType.VO2MAX);
 		// eine andere Art gefahren: es fällt trotzdem eine weg
-		assertThat(PlanGenerator.withoutDoneHard(list, List.of(WorkoutType.THRESHOLD))).hasSize(1);
-		assertThat(PlanGenerator.withoutDoneHard(list, List.of())).isEqualTo(list);
+		assertThat(PlanProgression.withoutDoneHard(list, List.of(WorkoutType.THRESHOLD))).hasSize(1);
+		assertThat(PlanProgression.withoutDoneHard(list, List.of())).isEqualTo(list);
 	}
 
 	@Test

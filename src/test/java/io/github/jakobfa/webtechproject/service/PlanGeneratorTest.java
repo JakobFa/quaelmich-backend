@@ -225,12 +225,12 @@ class PlanGeneratorTest {
 
 	@Test
 	void beginnersStayOnEasierVariants() {
-		assertThat(PlanGenerator.progressionStep(Level.BEGINNER, Phase.BASE, 10)).isEqualTo(1);
-		assertThat(PlanGenerator.progressionStep(Level.PERFORMANCE, Phase.BASE, 10)).isEqualTo(5);
-		assertThat(PlanGenerator.progressionStep(Level.PERFORMANCE, Phase.BASE, 6)).as("Steigerung geht über Stufe 3 hinaus").isEqualTo(3);
-		assertThat(PlanGenerator.progressionStep(Level.AMBITIOUS, Phase.BASE, 20)).isEqualTo(4);
-		assertThat(PlanGenerator.progressionStep(Level.HOBBY, Phase.BUILD, 0)).as("Aufbau beginnt nicht bei null").isEqualTo(1);
-		assertThat(PlanGenerator.progressionStep(Level.HOBBY, Phase.PEAK, 2)).as("Spitze über der Level-Grenze").isEqualTo(3);
+		assertThat(PlanProgression.progressionStep(Level.BEGINNER, Phase.BASE, 10)).isEqualTo(1);
+		assertThat(PlanProgression.progressionStep(Level.PERFORMANCE, Phase.BASE, 10)).isEqualTo(5);
+		assertThat(PlanProgression.progressionStep(Level.PERFORMANCE, Phase.BASE, 6)).as("Steigerung geht über Stufe 3 hinaus").isEqualTo(3);
+		assertThat(PlanProgression.progressionStep(Level.AMBITIOUS, Phase.BASE, 20)).isEqualTo(4);
+		assertThat(PlanProgression.progressionStep(Level.HOBBY, Phase.BUILD, 0)).as("Aufbau beginnt nicht bei null").isEqualTo(1);
+		assertThat(PlanProgression.progressionStep(Level.HOBBY, Phase.PEAK, 2)).as("Spitze über der Level-Grenze").isEqualTo(3);
 	}
 
 	@Test
@@ -250,40 +250,40 @@ class PlanGeneratorTest {
 	@Test
 	void phasesAreCountedBackwardsAndNeverMoreThanFourLoadWeeksInARow() {
 		for (int weeks = 1; weeks <= 30; weeks++) {
-			List<Phase> phases = PlanGenerator.phasesFor(weeks);
+			List<Phase> phases = PlanPhases.phasesFor(weeks);
 			assertThat(phases).hasSize(weeks);
 			assertThat(phases.getLast()).isEqualTo(Phase.TAPER);
 			int run = 0;
 			for (Phase phase : phases) {
-				run = PlanGenerator.isLoadPhase(phase) ? run + 1 : 0;
+				run = PlanPhases.isLoadPhase(phase) ? run + 1 : 0;
 				assertThat(run).as("%d Wochen: Belastungswochen am Stück", weeks).isLessThanOrEqualTo(4);
 			}
 		}
 		// 16 Wochen: Grundlage, Aufbau, Spitze, 2 Wochen Tapering – am Ende keine Erholung direkt vor dem Tapering
-		List<Phase> sixteen = PlanGenerator.phasesFor(16);
+		List<Phase> sixteen = PlanPhases.phasesFor(16);
 		assertThat(sixteen.subList(14, 16)).containsExactly(Phase.TAPER, Phase.TAPER);
 		assertThat(sixteen.get(13)).isNotEqualTo(Phase.RECOVERY);
 	}
 
 	@Test
 	void volumeStartsLowAndRises() {
-		assertThat(PlanGenerator.volumeFactor(Phase.BASE, 0)).isEqualTo(0.7);
-		assertThat(PlanGenerator.volumeFactor(Phase.BASE, 4)).isGreaterThan(0.85);
-		assertThat(PlanGenerator.volumeFactor(Phase.BUILD, 20)).isEqualTo(1.0);
-		assertThat(PlanGenerator.volumeFactor(Phase.RECOVERY, 4)).isLessThan(PlanGenerator.volumeFactor(Phase.BASE, 3));
+		assertThat(PlanProgression.volumeFactor(Phase.BASE, 0)).isEqualTo(0.7);
+		assertThat(PlanProgression.volumeFactor(Phase.BASE, 4)).isGreaterThan(0.85);
+		assertThat(PlanProgression.volumeFactor(Phase.BUILD, 20)).isEqualTo(1.0);
+		assertThat(PlanProgression.volumeFactor(Phase.RECOVERY, 4)).isLessThan(PlanProgression.volumeFactor(Phase.BASE, 3));
 	}
 
 	@Test
 	void longRideGrowsTowardsTheEventDuration() {
 		var oetztaler = new EventProfile(585, EventProfile.Focus.LONG_CLIMBING);
 
-		int first = PlanGenerator.longRideMinutes(oetztaler, Phase.BASE, 0, 12);
-		int last = PlanGenerator.longRideMinutes(oetztaler, Phase.PEAK, 11, 12);
+		int first = PlanProgression.longRideMinutes(oetztaler, Phase.BASE, 0, 12);
+		int last = PlanProgression.longRideMinutes(oetztaler, Phase.PEAK, 11, 12);
 
 		assertThat(first).isEqualTo((int) (585 * 0.4));
-		assertThat(last).isEqualTo(PlanGenerator.MAX_LONG_RIDE); // 75 % wären 7:18 h → gedeckelt auf 6 h
-		assertThat(PlanGenerator.longRideMinutes(oetztaler, Phase.RECOVERY, 6, 12))
-				.isLessThan(PlanGenerator.longRideMinutes(oetztaler, Phase.BASE, 6, 12));
+		assertThat(last).isEqualTo(PlanProgression.MAX_LONG_RIDE); // 75 % wären 7:18 h → gedeckelt auf 6 h
+		assertThat(PlanProgression.longRideMinutes(oetztaler, Phase.RECOVERY, 6, 12))
+				.isLessThan(PlanProgression.longRideMinutes(oetztaler, Phase.BASE, 6, 12));
 	}
 
 	@Test
@@ -344,23 +344,23 @@ class PlanGeneratorTest {
 		var compete = io.github.jakobfa.webtechproject.model.EventGoal.COMPETE;
 		var finish = io.github.jakobfa.webtechproject.model.EventGoal.FINISH;
 
-		assertThat(PlanGenerator.progressionStep(Level.HOBBY, Phase.BUILD, 2, compete))
-				.isGreaterThan(PlanGenerator.progressionStep(Level.HOBBY, Phase.BUILD, 2, goodTime));
-		assertThat(PlanGenerator.progressionStep(Level.HOBBY, Phase.BUILD, 2, finish))
-				.isLessThan(PlanGenerator.progressionStep(Level.HOBBY, Phase.BUILD, 2, goodTime));
+		assertThat(PlanProgression.progressionStep(Level.HOBBY, Phase.BUILD, 2, compete))
+				.isGreaterThan(PlanProgression.progressionStep(Level.HOBBY, Phase.BUILD, 2, goodTime));
+		assertThat(PlanProgression.progressionStep(Level.HOBBY, Phase.BUILD, 2, finish))
+				.isLessThan(PlanProgression.progressionStep(Level.HOBBY, Phase.BUILD, 2, goodTime));
 
-		assertThat(PlanGenerator.hardSessionsPerWeek(Level.AMBITIOUS, 8, compete)).isEqualTo(3);
-		assertThat(PlanGenerator.hardSessionsPerWeek(Level.AMBITIOUS, 8, finish))
+		assertThat(PlanProgression.hardSessionsPerWeek(Level.AMBITIOUS, 8, compete)).isEqualTo(3);
+		assertThat(PlanProgression.hardSessionsPerWeek(Level.AMBITIOUS, 8, finish))
 				.as("ankommen: nicht weniger harte Einheiten, nur leichtere").isEqualTo(2);
 
 		var ultraCompete = new EventProfile(1800, EventProfile.Focus.ULTRA, compete);
 		var ultraFinish = new EventProfile(1800, EventProfile.Focus.ULTRA, finish);
-		assertThat(PlanGenerator.useTempoLongRide(ultraCompete, Phase.BUILD, 1)).isTrue();
-		assertThat(PlanGenerator.useTempoLongRide(ultraFinish, Phase.BUILD, 0)).isFalse();
+		assertThat(PlanProgression.useTempoLongRide(ultraCompete, Phase.BUILD, 1)).isTrue();
+		assertThat(PlanProgression.useTempoLongRide(ultraFinish, Phase.BUILD, 0)).isFalse();
 		var ultraGoodTime = new EventProfile(1800, EventProfile.Focus.ULTRA, goodTime);
-		assertThat(PlanGenerator.useTempoLongRide(ultraGoodTime, Phase.BUILD, 0))
+		assertThat(PlanProgression.useTempoLongRide(ultraGoodTime, Phase.BUILD, 0))
 				.as("Ultra mit guter Zeit: Tempo-Blöcke in der langen Ausfahrt").isTrue();
-		assertThat(PlanGenerator.useTempoLongRide(ultraGoodTime, Phase.BASE, 0)).isFalse();
+		assertThat(PlanProgression.useTempoLongRide(ultraGoodTime, Phase.BASE, 0)).isFalse();
 	}
 
 	/** Viel Zeit, langes Wochenende: wie ein Ultra-Fahrer mit 19 h */
@@ -427,13 +427,13 @@ class PlanGeneratorTest {
 		}
 		LocalDate dataStart = monday.minusDays(49);
 
-		Double recent = PlanGenerator.baselineWeeklyMinutes(daily, Set.of(), dataStart, monday, false);
-		Double withMemory = PlanGenerator.baselineWeeklyMinutes(daily, Set.of(), dataStart, monday, true);
+		Double recent = RiddenLoad.baselineWeeklyMinutes(daily, Set.of(), dataStart, monday, false);
+		Double withMemory = RiddenLoad.baselineWeeklyMinutes(daily, Set.of(), dataStart, monday, true);
 		assertThat(withMemory).as("die Fitness vor der Pause zählt (abgeschwächt) mit").isGreaterThan(recent * 1.3);
 		assertThat(withMemory).as("aber nicht voll").isLessThan(140 * 7.0);
 
-		var withCap = PlanGenerator.rollingCap(daily, Set.of(), dataStart, monday, Phase.BASE, false, true);
-		var withoutCap = PlanGenerator.rollingCap(daily, Set.of(), dataStart, monday, Phase.BASE, false, false);
+		var withCap = RiddenLoad.rollingCap(daily, Set.of(), dataStart, monday, Phase.BASE, false, true);
+		var withoutCap = RiddenLoad.rollingCap(daily, Set.of(), dataStart, monday, Phase.BASE, false, false);
 		assertThat(withCap.weeklyCapMinutes()).isGreaterThan(withoutCap.weeklyCapMinutes());
 	}
 
@@ -442,8 +442,8 @@ class PlanGeneratorTest {
 		LocalDate monday = LocalDate.of(2026, 11, 9);
 		var sick = new PlanHistory(monday, Map.of(monday.minusWeeks(2), new PlanHistory.Week(600, 0, 5)), null, 0);
 		var healthy = new PlanHistory(monday, Map.of(monday.minusWeeks(2), new PlanHistory.Week(600, 300, 0)), null, 0);
-		assertThat(PlanGenerator.memoryAllowed(sick, monday)).isFalse();
-		assertThat(PlanGenerator.memoryAllowed(healthy, monday)).isTrue();
+		assertThat(RiddenLoad.memoryAllowed(sick, monday)).isFalse();
+		assertThat(RiddenLoad.memoryAllowed(healthy, monday)).isTrue();
 	}
 
 	@Test
@@ -496,19 +496,19 @@ class PlanGeneratorTest {
 	void quietWeeksAfterARaceOrHolidayNeedNoRecoveryWeek() {
 		LocalDate monday = LocalDate.of(2026, 11, 9);
 		// z. B. Urlaub oder Rennen mit 16 h, danach drei ruhigere Wochen mit 10 h
-		assertThat(PlanGenerator.builtUp(blocks(monday, 960, 600), Set.of(), monday.minusDays(49), monday)).isFalse();
+		assertThat(RiddenLoad.builtUp(blocks(monday, 960, 600), Set.of(), monday.minusDays(49), monday)).isFalse();
 		// dasselbe auf kleinem Niveau: 5 h, danach 3 h
-		assertThat(PlanGenerator.builtUp(blocks(monday, 300, 180), Set.of(), monday.minusDays(49), monday)).isFalse();
+		assertThat(RiddenLoad.builtUp(blocks(monday, 300, 180), Set.of(), monday.minusDays(49), monday)).isFalse();
 	}
 
 	@Test
 	void steadyOrGrowingTrainingKeepsTheRecoveryWeek() {
 		LocalDate monday = LocalDate.of(2026, 11, 9);
 		LocalDate start = monday.minusDays(49);
-		assertThat(PlanGenerator.builtUp(blocks(monday, 420, 420), Set.of(), start, monday))
+		assertThat(RiddenLoad.builtUp(blocks(monday, 420, 420), Set.of(), start, monday))
 				.as("gleichmäßig trainiert: Ermüdung sammelt sich trotzdem").isTrue();
-		assertThat(PlanGenerator.builtUp(blocks(monday, 420, 560), Set.of(), start, monday)).as("Aufbau").isTrue();
-		assertThat(PlanGenerator.builtUp(blocks(monday, 420, 399), Set.of(), start, monday))
+		assertThat(RiddenLoad.builtUp(blocks(monday, 420, 560), Set.of(), start, monday)).as("Aufbau").isTrue();
+		assertThat(RiddenLoad.builtUp(blocks(monday, 420, 399), Set.of(), start, monday))
 				.as("nur etwas weniger (95 %)").isTrue();
 	}
 
@@ -516,9 +516,9 @@ class PlanGeneratorTest {
 	void withoutEnoughDataTheRecoveryWeekStays() {
 		LocalDate monday = LocalDate.of(2026, 11, 9);
 		Map<LocalDate, Integer> daily = blocks(monday, 960, 300);
-		assertThat(PlanGenerator.builtUp(daily, Set.of(), monday.minusDays(21), monday))
+		assertThat(RiddenLoad.builtUp(daily, Set.of(), monday.minusDays(21), monday))
 				.as("nichts über die Wochen davor bekannt").isTrue();
-		assertThat(PlanGenerator.builtUp(daily, Set.of(), monday.minusDays(10), monday))
+		assertThat(RiddenLoad.builtUp(daily, Set.of(), monday.minusDays(10), monday))
 				.as("nicht mal 3 Wochen Daten").isTrue();
 	}
 
@@ -552,12 +552,12 @@ class PlanGeneratorTest {
 		LocalDate monday = LocalDate.of(2026, 11, 9);
 		LocalDate start = monday.minusDays(49);
 		// z. B. Trainingslager oder Rennen: 2 Wochen mit 11,5 h nach 6,5 h
-		assertThat(PlanGenerator.spiked(spike(monday, 390, 690), Set.of(), start, monday)).isTrue();
-		assertThat(PlanGenerator.spiked(spike(monday, 390, 390), Set.of(), start, monday)).as("gleichmäßig").isFalse();
-		assertThat(PlanGenerator.spiked(spike(monday, 390, 480), Set.of(), start, monday)).as("normaler Aufbau").isFalse();
+		assertThat(RiddenLoad.spiked(spike(monday, 390, 690), Set.of(), start, monday)).isTrue();
+		assertThat(RiddenLoad.spiked(spike(monday, 390, 390), Set.of(), start, monday)).as("gleichmäßig").isFalse();
+		assertThat(RiddenLoad.spiked(spike(monday, 390, 480), Set.of(), start, monday)).as("normaler Aufbau").isFalse();
 		// kleine Umfänge: 2 h → 3 h sind +50 %, aber nur 60 min mehr – keine Spitze, die Erholung braucht
-		assertThat(PlanGenerator.spiked(spike(monday, 120, 180), Set.of(), start, monday)).isFalse();
-		assertThat(PlanGenerator.spiked(spike(monday, 390, 690), Set.of(), monday.minusDays(20), monday))
+		assertThat(RiddenLoad.spiked(spike(monday, 120, 180), Set.of(), start, monday)).isFalse();
+		assertThat(RiddenLoad.spiked(spike(monday, 390, 690), Set.of(), monday.minusDays(20), monday))
 				.as("zu wenig Daten").isFalse();
 	}
 
@@ -578,7 +578,7 @@ class PlanGeneratorTest {
 		for (int back = 43; back <= 49; back++) {
 			daily.remove(monday.minusDays(back));
 		}
-		assertThat(PlanGenerator.builtUp(daily, Set.of(), monday.minusDays(49), monday)).isFalse();
+		assertThat(RiddenLoad.builtUp(daily, Set.of(), monday.minusDays(49), monday)).isFalse();
 	}
 
 	/** Verlauf, in dem die Woche thisMonday die laufende ist (heute Montag), mit Minuten je Tag davor */
@@ -642,26 +642,26 @@ class PlanGeneratorTest {
 		LocalDate monday = LocalDate.of(2026, 11, 9);
 		LocalDate start = monday.minusDays(42);
 		// vorher 3 Wochen à 16 h (960 min)
-		assertThat(PlanGenerator.weeksSinceRecoveryLikeWeek(weeksBefore(monday, 400, 900, 900, 960, 960, 960),
+		assertThat(RiddenLoad.weeksSinceRecoveryLikeWeek(weeksBefore(monday, 400, 900, 900, 960, 960, 960),
 				Set.of(), start, monday)).as("letzte Woche so ruhig wie Erholung: neuer Block beginnt jetzt").isEqualTo(1);
-		assertThat(PlanGenerator.weeksSinceRecoveryLikeWeek(weeksBefore(monday, 900, 400, 600, 960, 960, 960),
+		assertThat(RiddenLoad.weeksSinceRecoveryLikeWeek(weeksBefore(monday, 900, 400, 600, 960, 960, 960),
 				Set.of(), start, monday)).as("vor 2 Wochen").isEqualTo(2);
-		assertThat(PlanGenerator.weeksSinceRecoveryLikeWeek(weeksBefore(monday, 820, 820, 820, 960, 960, 960),
+		assertThat(RiddenLoad.weeksSinceRecoveryLikeWeek(weeksBefore(monday, 820, 820, 820, 960, 960, 960),
 				Set.of(), start, monday)).as("nur etwas weniger: Erholung nur aufgeschoben").isEqualTo(3);
-		assertThat(PlanGenerator.weeksSinceRecoveryLikeWeek(weeksBefore(monday, 400, 900, 900, 960, 960, 960),
+		assertThat(RiddenLoad.weeksSinceRecoveryLikeWeek(weeksBefore(monday, 400, 900, 900, 960, 960, 960),
 				Set.of(), monday.minusDays(14), monday)).as("ohne Daten davor").isEqualTo(3);
 		// kleine Umfänge: gleiche Logik (3 h vorher, eine Woche mit 2 h)
-		assertThat(PlanGenerator.weeksSinceRecoveryLikeWeek(weeksBefore(monday, 120, 180, 180, 180, 180, 180),
+		assertThat(RiddenLoad.weeksSinceRecoveryLikeWeek(weeksBefore(monday, 120, 180, 180, 180, 180, 180),
 				Set.of(), start, monday)).isEqualTo(1);
 	}
 
 	@Test
 	void restartingKeepsThePhasesAlignedToTheEvent() {
-		List<Phase> labels = PlanGenerator.labelsFor(30);
-		List<Phase> phases = PlanGenerator.phasesFor(30);
+		List<Phase> labels = PlanPhases.labelsFor(30);
+		List<Phase> phases = PlanPhases.phasesFor(30);
 		int skipped = phases.indexOf(Phase.RECOVERY);
 		phases.set(skipped, labels.get(skipped));
-		PlanGenerator.restartBlocks(phases, labels, skipped, 1);
+		PlanPhases.restartBlocks(phases, labels, skipped, 1);
 
 		assertThat(phases.get(skipped + 3)).isEqualTo(Phase.RECOVERY);
 		assertThat(phases.subList(skipped + 1, skipped + 3)).doesNotContain(Phase.RECOVERY);
@@ -683,10 +683,10 @@ class PlanGeneratorTest {
 
 	@Test
 	void restartingWorksForPlansWithoutEvent() {
-		List<Phase> phases = PlanGenerator.openPhases(16);
-		List<Phase> labels = PlanGenerator.openLabels(phases);
+		List<Phase> phases = PlanPhases.openPhases(16);
+		List<Phase> labels = PlanPhases.openLabels(phases);
 		phases.set(3, labels.get(3));
-		PlanGenerator.restartBlocks(phases, labels, 3, 2);
+		PlanPhases.restartBlocks(phases, labels, 3, 2);
 		assertThat(phases.get(5)).isEqualTo(Phase.RECOVERY);
 		assertThat(phases.get(7)).isNotEqualTo(Phase.RECOVERY);
 		assertThat(phases.get(9)).isEqualTo(Phase.RECOVERY);
@@ -755,12 +755,12 @@ class PlanGeneratorTest {
 		LocalDate monday = LocalDate.of(2026, 11, 9);
 		LocalDate start = monday.minusDays(49);
 		// Woche ab monday-7: ruhig (300) nach 3 Wochen à 600
-		assertThat(PlanGenerator.riddenAsRecovery(weeksBefore(monday, 300, 600, 600, 600, 600, 600), start,
+		assertThat(RiddenLoad.riddenAsRecovery(weeksBefore(monday, 300, 600, 600, 600, 600, 600), start,
 				monday.minusWeeks(1))).isTrue();
 		// dieselbe Woche im Urlaub mit 1500 min gefahren: zählt nicht als Erholung
-		assertThat(PlanGenerator.riddenAsRecovery(weeksBefore(monday, 1500, 600, 600, 600, 600, 600), start,
+		assertThat(RiddenLoad.riddenAsRecovery(weeksBefore(monday, 1500, 600, 600, 600, 600, 600), start,
 				monday.minusWeeks(1))).isFalse();
-		assertThat(PlanGenerator.riddenAsRecovery(Map.of(), monday, monday.minusWeeks(1))).as("ohne Daten").isTrue();
+		assertThat(RiddenLoad.riddenAsRecovery(Map.of(), monday, monday.minusWeeks(1))).as("ohne Daten").isTrue();
 	}
 
 	@Test
@@ -888,7 +888,7 @@ class PlanGeneratorTest {
 		var easy = generator.generateSeason(athlete, MONDAY, Map.of(), List.of(), null, loadHistory(monday, 250, 0));
 		var normal = generator.generateSeason(athlete, MONDAY, Map.of(), List.of(), null, loadHistory(monday, 2000, 0));
 		assertThat(plannedTss(easy, monday)).isLessThan(plannedTss(normal, monday));
-		assertThat(PlanGenerator.rollingTssCap(Map.of(), Set.of(), monday.minusDays(42), monday, Phase.BASE, false,
+		assertThat(RiddenLoad.rollingTssCap(Map.of(), Set.of(), monday.minusDays(42), monday, Phase.BASE, false,
 				true)).as("ohne Daten keine Grenze").isEqualTo(Integer.MAX_VALUE);
 	}
 }

@@ -122,7 +122,7 @@ class TrainingGuardrailsTest {
 
 	private static boolean isLoad(List<PlannedWorkout> week) {
 		Phase phase = week.getFirst().getPhase();
-		return PlanGenerator.isLoadPhase(phase);
+		return PlanPhases.isLoadPhase(phase);
 	}
 
 	private static List<PlannedWorkout> longDays(List<PlannedWorkout> week) {
@@ -237,23 +237,23 @@ class TrainingGuardrailsTest {
 
 	@Test
 	void higherLevelsStartWithMoreOfTheirTimeAndTimePoorRidersUseTheirTimeBetter() {
-		assertThat(PlanGenerator.startVolume(Level.BEGINNER, 12)).isLessThan(PlanGenerator.startVolume(Level.HOBBY, 12));
-		assertThat(PlanGenerator.startVolume(Level.HOBBY, 12)).isLessThan(PlanGenerator.startVolume(Level.AMBITIOUS, 12));
-		assertThat(PlanGenerator.startVolume(Level.AMBITIOUS, 12))
-				.isLessThan(PlanGenerator.startVolume(Level.PERFORMANCE, 12));
-		assertThat(PlanGenerator.startVolume(Level.HOBBY, 5)).isGreaterThan(PlanGenerator.startVolume(Level.HOBBY, 12));
-		assertThat(PlanGenerator.startVolume(Level.PERFORMANCE, 5)).isLessThanOrEqualTo(1.0);
+		assertThat(PlanProgression.startVolume(Level.BEGINNER, 12)).isLessThan(PlanProgression.startVolume(Level.HOBBY, 12));
+		assertThat(PlanProgression.startVolume(Level.HOBBY, 12)).isLessThan(PlanProgression.startVolume(Level.AMBITIOUS, 12));
+		assertThat(PlanProgression.startVolume(Level.AMBITIOUS, 12))
+				.isLessThan(PlanProgression.startVolume(Level.PERFORMANCE, 12));
+		assertThat(PlanProgression.startVolume(Level.HOBBY, 5)).isGreaterThan(PlanProgression.startVolume(Level.HOBBY, 12));
+		assertThat(PlanProgression.startVolume(Level.PERFORMANCE, 5)).isLessThanOrEqualTo(1.0);
 	}
 
 	@Test
 	void backToBackNeedsAStrongLevelALongEventAndAnOddLoadWeek() {
 		EventProfile ultra = EventProfile.of(riders().filter(r -> r.name().startsWith("Leistung, 19")).findFirst()
 				.orElseThrow().athlete());
-		assertThat(PlanGenerator.backToBack(Level.PERFORMANCE, ultra, Phase.BUILD, 1)).isTrue();
-		assertThat(PlanGenerator.backToBack(Level.PERFORMANCE, ultra, Phase.BUILD, 2)).isFalse();
-		assertThat(PlanGenerator.backToBack(Level.PERFORMANCE, ultra, Phase.RECOVERY, 1)).isFalse();
-		assertThat(PlanGenerator.backToBack(Level.PERFORMANCE, ultra, Phase.TAPER, 1)).isFalse();
-		assertThat(PlanGenerator.backToBack(Level.HOBBY, ultra, Phase.BUILD, 1)).isFalse();
-		assertThat(PlanGenerator.backToBack(Level.BEGINNER, ultra, Phase.BUILD, 1)).isFalse();
+		assertThat(PlanProgression.backToBack(Level.PERFORMANCE, ultra, Phase.BUILD, 1)).isTrue();
+		assertThat(PlanProgression.backToBack(Level.PERFORMANCE, ultra, Phase.BUILD, 2)).isFalse();
+		assertThat(PlanProgression.backToBack(Level.PERFORMANCE, ultra, Phase.RECOVERY, 1)).isFalse();
+		assertThat(PlanProgression.backToBack(Level.PERFORMANCE, ultra, Phase.TAPER, 1)).isFalse();
+		assertThat(PlanProgression.backToBack(Level.HOBBY, ultra, Phase.BUILD, 1)).isFalse();
+		assertThat(PlanProgression.backToBack(Level.BEGINNER, ultra, Phase.BUILD, 1)).isFalse();
 	}
 }

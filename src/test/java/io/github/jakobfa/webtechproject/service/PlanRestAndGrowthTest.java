@@ -124,8 +124,8 @@ class PlanRestAndGrowthTest {
 		int jump = minutes(weeks.get(MONDAY.plusWeeks(2)));
 		double average = (minutes(weeks.get(MONDAY)) + before) / 2.0;
 		// gleitendes Fenster: höchstens das 1,25-Fache des Schnitts der Wochen davor (plus Rundung)
-		assertThat(jump).isLessThanOrEqualTo((int) (average * PlanGenerator.ACUTE_CHRONIC_RATIO)
-				+ PlanGenerator.MIN_WEEKLY_GROWTH_MINUTES + PlanGenerator.MIN_CAPPED_RIDE);
+		assertThat(jump).isLessThanOrEqualTo((int) (average * RiddenLoad.ACUTE_CHRONIC_RATIO)
+				+ RiddenLoad.MIN_WEEKLY_GROWTH_MINUTES + WeekPlanner.MIN_CAPPED_RIDE);
 		assertThat(jump).as("trotzdem nicht weniger als vorher").isGreaterThanOrEqualTo(before);
 	}
 
@@ -148,8 +148,8 @@ class PlanRestAndGrowthTest {
 				double average = previous.stream().skip(Math.max(0, previous.size() - 4)).mapToInt(Integer::intValue)
 						.average().orElse(0);
 				assertThat(minutes(week)).as(entry.getKey().toString())
-						.isLessThanOrEqualTo((int) (average * PlanGenerator.ACUTE_CHRONIC_RATIO)
-								+ PlanGenerator.MIN_WEEKLY_GROWTH_MINUTES + 2 * PlanGenerator.MIN_CAPPED_RIDE);
+						.isLessThanOrEqualTo((int) (average * RiddenLoad.ACUTE_CHRONIC_RATIO)
+								+ RiddenLoad.MIN_WEEKLY_GROWTH_MINUTES + 2 * WeekPlanner.MIN_CAPPED_RIDE);
 			}
 			previous.add(minutes(week));
 		}

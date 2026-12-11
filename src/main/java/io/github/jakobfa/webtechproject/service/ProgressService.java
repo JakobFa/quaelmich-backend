@@ -437,7 +437,7 @@ public class ProgressService {
 
 	/** Ziel ohne Event: Woche im 8-Wochen-Zyklus und Tage bis zum nächsten FTP-Test (sonst bis Zyklusende) */
 	private static PlanProgress openProgress(TrainingPlan plan, LocalDate firstMonday, LocalDate today) {
-		int cycleWeeks = PlanGenerator.OPEN_CYCLE.size();
+		int cycleWeeks = PlanPhases.OPEN_CYCLE.size();
 		int weeksSinceStart = (int) Math.max(0, ChronoUnit.WEEKS.between(firstMonday, today));
 		LocalDate cycleEnd = firstMonday.plusWeeks((weeksSinceStart / cycleWeeks + 1L) * cycleWeeks);
 		LocalDate nextTest = plan.getWorkouts().stream()
