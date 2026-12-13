@@ -411,6 +411,27 @@ public class StravaService {
 		}
 	}
 
+	/** Detailansicht einer Aktivität (Puls, Leistung, Kalorien); leer ohne Verbindung oder wenn Strava nicht antwortet */
+	public Optional<StravaClient.ActivityDetails> activityDetails(Long userId, long stravaActivityId) {
+		if (!isConfigured()) {
+			return Optional.empty();
+		}
+		var connection = repository.findByOwnerId(userId);
+		if (connection.isEmpty()) {
+			return Optional.empty();
+		}
+		try {
+			String accessToken = validAccessToken(userId, connection.get());
+			if (accessToken == null) {
+				return Optional.empty();
+			}
+			return Optional.ofNullable(client.activity(accessToken, stravaActivityId));
+		} catch (RestClientException e) {
+			log.warn("Strava-Aktivität für Nutzer {} nicht abrufbar: {}", userId, e.getMessage());
+			return Optional.empty();
+		}
+	}
+
 	/** So viele Seiten à 100 Routen holt quaelmich höchstens */
 	static final int ROUTE_MAX_PAGES = 2;
 

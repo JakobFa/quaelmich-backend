@@ -89,6 +89,27 @@ public class IntervalsIcuClient {
 				.toBodilessEntity();
 	}
 
+	/** Puls, Leistung und Kalorien einer einzelnen Aktivität, fürs Story-Overlay */
+	@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
+	public record ActivityDetails(
+			@com.fasterxml.jackson.annotation.JsonProperty("average_heartrate") Double averageHeartRate,
+			@com.fasterxml.jackson.annotation.JsonProperty("max_heartrate") Double maxHeartRate,
+			@com.fasterxml.jackson.annotation.JsonProperty("icu_average_watts") Double averageWatts,
+			/** false = ohne Wattmesser aufgezeichnet */
+			@com.fasterxml.jackson.annotation.JsonProperty("device_watts") Boolean deviceWatts,
+			Double calories,
+			/** geleistete Arbeit in Joule, nur mit Leistung */
+			@com.fasterxml.jackson.annotation.JsonProperty("icu_joules") Double joules) {
+	}
+
+	public ActivityDetails activity(IntervalsCredentials credentials, String activityId) {
+		return restClient.get()
+				.uri("/api/v1/activity/{id}", activityId)
+				.header(HttpHeaders.AUTHORIZATION, basicAuth(credentials))
+				.retrieve()
+				.body(ActivityDetails.class);
+	}
+
 	/** Ein Datenstrom einer Aktivität: {"type": "watts", "data": [...]} */
 	@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
 	public record Stream(String type, List<Double> data) {
