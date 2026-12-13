@@ -210,9 +210,24 @@ public class StravaClient {
 				.body(Zones.class);
 	}
 
-	/** Die Teile einer einzelnen Aktivität, die quaelmich zum Bearbeiten der Beschreibung braucht */
+	/**
+	 * Die Teile einer einzelnen Aktivität, die quaelmich braucht: Name, Beschreibung und Pendeln zum Bearbeiten der
+	 * Beschreibung, Puls, Leistung und Kalorien fürs Story-Overlay (nur die Detailansicht liefert Kalorien).
+	 */
 	@JsonIgnoreProperties(ignoreUnknown = true)
-	public record ActivityDetails(Long id, String name, String description, Boolean commute) {
+	public record ActivityDetails(Long id, String name, String description, Boolean commute,
+			@JsonProperty("average_heartrate") Double averageHeartRate,
+			@JsonProperty("max_heartrate") Double maxHeartRate,
+			@JsonProperty("average_watts") Double averageWatts,
+			/** false = Leistung nur von Strava geschätzt (ohne Wattmesser) */
+			@JsonProperty("device_watts") Boolean deviceWatts,
+			Double calories,
+			/** geleistete Arbeit, nur mit Leistung */
+			Double kilojoules) {
+
+		public ActivityDetails(Long id, String name, String description, Boolean commute) {
+			this(id, name, description, commute, null, null, null, null, null, null);
+		}
 
 		public boolean isCommute() {
 			return Boolean.TRUE.equals(commute);
