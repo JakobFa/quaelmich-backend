@@ -79,7 +79,7 @@ class OpenGoalPlanTest {
 				.collect(Collectors.toMap(OpenGoalPlanTest::weekOf, PlannedWorkout::getPhase, (a, b) -> a));
 		for (int week = 0; week < WEEKS; week++) {
 			assertThat(phaseOfWeek.get(week)).as("Woche %d", week)
-					.isEqualTo(PlanGenerator.OPEN_CYCLE.get(week % PlanGenerator.OPEN_CYCLE.size()));
+					.isEqualTo(PlanPhases.OPEN_CYCLE.get(week % PlanPhases.OPEN_CYCLE.size()));
 		}
 	}
 

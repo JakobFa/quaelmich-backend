@@ -26,10 +26,10 @@ class PlanParametersTest {
 	@Test
 	void boundValuesChangeThePlanOnlyInsideTheirRun() {
 		PlanParameters four = ParameterEvaluation.parse("loadWeeksPerBlock=4");
-		List<Phase> phases = four.apply(() -> PlanGenerator.phasesFor(20));
+		List<Phase> phases = four.apply(() -> PlanPhases.phasesFor(20));
 		assertThat(phases.subList(0, 5)).containsExactly(Phase.BASE, Phase.BASE, Phase.BASE, Phase.BASE,
 				Phase.RECOVERY);
-		assertThat(PlanGenerator.phasesFor(20).get(3)).as("außerhalb wieder die App-Werte").isEqualTo(Phase.RECOVERY);
+		assertThat(PlanPhases.phasesFor(20).get(3)).as("außerhalb wieder die App-Werte").isEqualTo(Phase.RECOVERY);
 		assertThat(PlanParameters.current()).isEqualTo(PlanParameters.DEFAULT);
 	}
 
@@ -37,7 +37,7 @@ class PlanParametersTest {
 	void parallelRunsDoNotInfluenceEachOther() {
 		PlanParameters four = ParameterEvaluation.parse("loadWeeksPerBlock=4");
 		var results = java.util.stream.IntStream.range(0, 200).parallel()
-				.mapToObj(i -> (i % 2 == 0 ? four : PlanParameters.DEFAULT).apply(() -> PlanGenerator.phasesFor(20)))
+				.mapToObj(i -> (i % 2 == 0 ? four : PlanParameters.DEFAULT).apply(() -> PlanPhases.phasesFor(20)))
 				.toList();
 		for (int i = 0; i < results.size(); i++) {
 			assertThat(results.get(i).get(3)).isEqualTo(i % 2 == 0 ? Phase.BASE : Phase.RECOVERY);
