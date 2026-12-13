@@ -19,6 +19,9 @@ repositories {
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	// Datenbank-Migrationen: versionierte SQL-Dateien unter src/main/resources/db/migration
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+	runtimeOnly 'org.flywaydb:flyway-database-postgresql'
 	// Login: Spring Security + JWT-Tokens (selbst ausgestellt, HMAC-signiert)
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
@@ -32,6 +35,9 @@ dependencies {
 	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
 	testRuntimeOnly 'com.h2database:h2'
+	// Echtes Postgres ohne Docker für den Migrationstest (lädt die Postgres-Programme von Maven Central)
+	testImplementation 'io.zonky.test:embedded-postgres:2.2.3'
+	testImplementation enforcedPlatform('io.zonky.test.postgres:embedded-postgres-binaries-bom:16.16.0')
 	testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
 	testImplementation 'org.springframework.security:spring-security-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
@@ -42,6 +48,10 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// Fehlerursache vollständig ins CI-Log (sonst nur Klassennamen der Exceptions)
+	testLogging {
+		exceptionFormat = 'full'
+	}
 }
 
 // Bericht für die wöchentliche Plan-Prüfung: Pläne für erfundene Profile (keine echten Nutzerdaten)
