@@ -1,13 +1,22 @@
 package io.github.jakobfa.webtechproject.config;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * Zentrale CORS-Konfiguration für alle Routen (statt @CrossOrigin an jedem Controller).
  * Die erlaubten Frontend-Adressen stehen in application.properties.
+ *
+ * Die Regeln gelten als Bean für den Zugriffsschutz (SecurityConfig, .cors()): So tragen auch dessen eigene
+ * Antworten die CORS-Header, vor allem 401 bei abgelaufenem Login. Ohne sie sieht der Browser nur "keine
+ * Antwort", und das Frontend kann nicht zur Anmeldung schicken.
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -27,13 +36,18 @@ public class WebConfig implements WebMvcConfigurer {
 		registry.addInterceptor(userDecisions).addPathPatterns("/**").excludePathPatterns("/mcp", "/oauth/**", "/auth/**", "/internal/**");
 	}
 
-	@Override
-	public void addCorsMappings(CorsRegistry registry) {
-		registry.addMapping("/**")
-				.allowedMethods("GET", "POST", "PUT", "DELETE")
-				.allowedOrigins(allowedOrigins)
-				// damit das Frontend beim .fit-Download den Dateinamen lesen darf
-				.exposedHeaders("Content-Disposition");
+	@Bean
+	public CorsConfigurationSource corsConfigurationSource() {
+		CorsConfiguration cors = new CorsConfiguration();
+		cors.setAllowedOrigins(List.of(allowedOrigins));
+		cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+		cors.addAllowedHeader(CorsConfiguration.ALL);
+		// damit das Frontend beim .fit-Download den Dateinamen lesen darf
+		cors.addExposedHeader("Content-Disposition");
+		cors.setMaxAge(1800L);
+		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+		source.registerCorsConfiguration("/**", cors);
+		return source;
 	}
 
 }
