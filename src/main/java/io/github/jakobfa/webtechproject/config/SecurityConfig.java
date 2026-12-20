@@ -51,7 +51,7 @@ public class SecurityConfig {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http,
 			@Value("${app.public.api-url:https://api.quaelmich.com}") String apiUrl) throws Exception {
 		return http
-				.cors(Customizer.withDefaults()) // nutzt die CORS-Regeln aus WebConfig
+				.cors(Customizer.withDefaults()) // nutzt die CORS-Regeln aus WebConfig (auch für 401 bei abgelaufenem Login)
 				.csrf(csrf -> csrf.disable()) // kein Cookie-Login → kein CSRF-Risiko
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
