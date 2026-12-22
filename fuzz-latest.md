@@ -1,41 +1,41 @@
 # Zufallssuche (erfundene Zufallsfahrer im Wochen-Kreislauf)
 
-79200 zufällige Fahrer in 1501 s (Startwert-Basis 20808 = 2026-12-21). 4 (0.0 %) mit harten Befunden, 59785 (75.5 %) mit Warnungen, 15 Arten von Befunden.
+100000 zufällige Fahrer in 1086 s (Startwert-Basis 20809 = 2026-12-22). 11 (0.0 %) mit harten Befunden, 75907 (75.9 %) mit Warnungen, 15 Arten von Befunden.
 
 Nachstellen: `./gradlew fuzzSimulation -Pseed=<Startwert>` → build/fuzz-rider.md mit Wochenverlauf.
 
 | Art | Fahrer | Anteil | Vorkommen | kürzestes Beispiel |
 |---|---|---|---|---|
-| HART: Frische bis # TSB gefallen | 4 | 0.0 % | 5 | Startwert 20808086387: Woche ab 2026-12-28: Frische bis -67 TSB gefallen (Grenze -60) |
-| Frische bis # TSB gefallen | 33603 | 42.4 % | 93990 | Startwert 20808065628: Woche ab 2026-11-09: Frische bis -41 TSB gefallen (Warnung ab -35, selbst verursacht) |
-| geplant # TSS, #-mal so viel wie zuletzt gefahren | 21455 | 27.1 % | 82574 | Startwert 20808062487: Woche ab 2026-11-16: geplant 211 TSS, 2.4-mal so viel wie zuletzt gefahren (88/Woche, beste Woche 175) |
-| # × … – eintönig | 19909 | 25.1 % | 83969 | Startwert 20808062700: Woche ab 2026-11-09: 5 × "Lockeres Ausrollen 30 min" – eintönig |
-| # Belastungswochen am Stück | 16111 | 20.3 % | 17458 | Startwert 20808062443: Woche ab 2026-11-30: 5 Belastungswochen am Stück |
-| harte Einheit am Tag nach # min geplant | 3320 | 4.2 % | 20910 | Startwert 20808069075: 2026-11-09: harte Einheit (Schwelle 3 × 10) am Tag nach 195 min geplant |
-| nach dem Rennen keine Entlastung in den # Wochen danach | 3129 | 4.0 % | 3129 | Startwert 20808062964: nach dem Rennen (Woche ab 2026-11-09) keine Entlastung in den 2 Wochen danach |
-| nach dem Urlaub keine Entlastung in den # Wochen danach | 2480 | 3.1 % | 2480 | Startwert 20808065028: nach dem Urlaub (Woche ab 2026-11-09) keine Entlastung in den 2 Wochen danach |
-| Fitness steigt um # CTL | 2218 | 2.8 % | 4113 | Startwert 20808082314: Woche ab 2026-11-16: Fitness steigt um 10.7 CTL (Grenze 8) |
-| Event-Tag: Frische # TSB passt nicht zum Ziel COMPETE | 2053 | 2.6 % | 2053 | Startwert 20808063512: Event-Tag: Frische -5 TSB passt nicht zum Ziel COMPETE |
-| Event-Tag: Frische # TSB passt nicht zum Ziel GOOD_TIME | 2050 | 2.6 % | 2050 | Startwert 20808066500: Event-Tag: Frische -7 TSB passt nicht zum Ziel GOOD_TIME |
-| nach # Tagen Krankheit # min geplant, mehr als davor | 1855 | 2.3 % | 1855 | Startwert 20808068025: Woche ab 2026-11-30: nach 7 Tagen Krankheit 255 min geplant, mehr als davor (246) |
-| Erholungswoche direkt vor dem Tapering | 509 | 0.6 % | 509 | Startwert 20808066683: Woche ab 2026-11-16: Erholungswoche direkt vor dem Tapering |
-| Event-Tag: Frische # TSB passt nicht zum Ziel FINISH | 416 | 0.5 % | 416 | Startwert 20808065679: Event-Tag: Frische -13 TSB passt nicht zum Ziel FINISH |
-| zwei Erholungswochen hintereinander, obwohl die erste ruhig gefahren wurde | 91 | 0.1 % | 91 | Startwert 20808124349: Woche ab 2026-11-30: zwei Erholungswochen hintereinander, obwohl die erste ruhig gefahren wurde |
+| HART: Frische bis # TSB gefallen | 11 | 0.0 % | 14 | Startwert 20809134309: Woche ab 2026-11-02: Frische bis -63 TSB gefallen (Grenze -60) |
+| Frische bis # TSB gefallen | 42760 | 42.8 % | 120050 | Startwert 20809063135: Woche ab 2026-11-02: Frische bis -41 TSB gefallen (Warnung ab -35, selbst verursacht) |
+| geplant # TSS, #-mal so viel wie zuletzt gefahren | 27216 | 27.2 % | 103173 | Startwert 20809065015: Woche ab 2026-11-16: geplant 212 TSS, 1.7-mal so viel wie zuletzt gefahren (127/Woche, beste Woche 175) |
+| # × … – eintönig | 24789 | 24.8 % | 105612 | Startwert 20809063018: Woche ab 2026-11-09: 4 × "Lockeres Ausrollen 45 min" – eintönig |
+| # Belastungswochen am Stück | 20716 | 20.7 % | 22414 | Startwert 20809062603: Woche ab 2026-11-30: 5 Belastungswochen am Stück |
+| harte Einheit am Tag nach # min geplant | 4426 | 4.4 % | 26613 | Startwert 20809062439: 2026-11-09: harte Einheit (Norwegian Schwelle 6 × 8) am Tag nach 345 min geplant |
+| nach dem Rennen keine Entlastung in den # Wochen danach | 4017 | 4.0 % | 4017 | Startwert 20809062463: nach dem Rennen (Woche ab 2026-11-09) keine Entlastung in den 2 Wochen danach |
+| nach dem Urlaub keine Entlastung in den # Wochen danach | 3157 | 3.2 % | 3157 | Startwert 20809064959: nach dem Urlaub (Woche ab 2026-11-09) keine Entlastung in den 2 Wochen danach |
+| Fitness steigt um # CTL | 2892 | 2.9 % | 5533 | Startwert 20809070555: Woche ab 2026-11-16: Fitness steigt um 9.7 CTL (Grenze 8) |
+| Event-Tag: Frische # TSB passt nicht zum Ziel GOOD_TIME | 2673 | 2.7 % | 2673 | Startwert 20809063135: Event-Tag: Frische 46 TSB passt nicht zum Ziel GOOD_TIME |
+| Event-Tag: Frische # TSB passt nicht zum Ziel COMPETE | 2667 | 2.7 % | 2667 | Startwert 20809063187: Event-Tag: Frische 31 TSB passt nicht zum Ziel COMPETE |
+| nach # Tagen Krankheit # min geplant, mehr als davor | 2256 | 2.3 % | 2256 | Startwert 20809063466: Woche ab 2026-12-14: nach 16 Tagen Krankheit 100 min geplant, mehr als davor (97) |
+| Erholungswoche direkt vor dem Tapering | 678 | 0.7 % | 678 | Startwert 20809066659: Woche ab 2026-11-16: Erholungswoche direkt vor dem Tapering |
+| Event-Tag: Frische # TSB passt nicht zum Ziel FINISH | 494 | 0.5 % | 494 | Startwert 20809076892: Event-Tag: Frische -11 TSB passt nicht zum Ziel FINISH |
+| zwei Erholungswochen hintereinander, obwohl die erste ruhig gefahren wurde | 131 | 0.1 % | 131 | Startwert 20809076652: Woche ab 2026-11-30: zwei Erholungswochen hintereinander, obwohl die erste ruhig gefahren wurde |
 
 ## Beispiel-Fahrer je Art
 
-- **HART: Frische bis # TSB gefallen** – Startwert 20808086387: PERFORMANCE, BIKEPACKING FINISH 607 km/10319 hm in 14 Wochen, Zeit Mo–So [2.5, 2.75, 3.0, 3.5, 3.25, 2.75, 7.25] (25.0 h), Ausfälle 5 %, fährt 106 % der Dauer [#20808086387]
-- **Frische bis # TSB gefallen** – Startwert 20808065628: BEGINNER, GRAN_FONDO FINISH 241 km/1446 hm in 2 Wochen, Zeit Mo–So [0.0, 0.0, 0.0, 0.0, 0.0, 3.0, 3.25] (6.3 h), Ausfälle 9 %, unter der Woche +57 %, fährt 128 % der Dauer, Schichtdienst [#20808065628]
-- **geplant # TSS, #-mal so viel wie zuletzt gefahren** – Startwert 20808062487: BEGINNER, GRAVEL COMPETE 176 km/2640 hm in 3 Wochen, Zeit Mo–So [0.75, 1.0, 0.0, 0.75, 0.0, 2.5, 1.75] (6.8 h), Ausfälle 2 %, fährt 80 % der Dauer [#20808062487]
-- **# × … – eintönig** – Startwert 20808062700: BEGINNER, GRAN_FONDO COMPETE 92 km/1380 hm in 2 Wochen, Zeit Mo–So [0.75, 0.5, 1.0, 0.75, 1.0, 2.5, 1.5] (8.0 h), Ausfälle 14 %, fährt 116 % der Dauer, pendelt 60 min, Schichtdienst [#20808062700]
-- **# Belastungswochen am Stück** – Startwert 20808062443: HOBBY, ROAD_RACE FINISH 139 km/3475 hm in 6 Wochen, Zeit Mo–So [0.0, 0.0, 0.0, 0.0, 0.0, 2.75, 3.5] (6.3 h), Ausfälle 23 %, unter der Woche +45 %, fährt 88 % der Dauer, pendelt 30 min, Urlaub Woche 5 (3 Wo.) [#20808062443]
-- **harte Einheit am Tag nach # min geplant** – Startwert 20808069075: HOBBY, TIME_TRIAL GOOD_TIME 74 km/1110 hm in 2 Wochen, Zeit Mo–So [2.0, 1.5, 2.0, 1.75, 1.75, 3.0, 3.5] (15.5 h), Ausfälle 15 %, fährt 94 % der Dauer, Schichtdienst [#20808069075]
-- **nach dem Rennen keine Entlastung in den # Wochen danach** – Startwert 20808062964: BEGINNER, BIKEPACKING FINISH 852 km/3408 hm in 5 Wochen, Zeit Mo–So [0.0, 0.0, 0.0, 0.0, 0.0, 1.25, 3.0] (4.3 h), Ausfälle 9 %, fährt 94 % der Dauer, Rennen Woche 2 [#20808062964]
-- **nach dem Urlaub keine Entlastung in den # Wochen danach** – Startwert 20808065028: BEGINNER, TIME_TRIAL GOOD_TIME 77 km/1771 hm in 5 Wochen, Zeit Mo–So [0.5, 0.0, 0.0, 2.0, 0.0, 0.0, 1.75] (4.3 h), Ausfälle 1 %, fährt 92 % der Dauer, pendelt 80 min, Urlaub Woche 2 (1 Wo.), Rennen Woche 5 [#20808065028]
-- **Fitness steigt um # CTL** – Startwert 20808082314: AMBITIOUS, GRAN_FONDO GOOD_TIME 145 km/2610 hm in 4 Wochen, Zeit Mo–So [2.5, 2.5, 2.25, 2.5, 2.25, 3.25, 4.5] (19.8 h), Ausfälle 14 %, fährt 89 % der Dauer, pendelt 90 min, Reisewoche 2 [#20808082314]
-- **Event-Tag: Frische # TSB passt nicht zum Ziel COMPETE** – Startwert 20808063512: HOBBY, TIME_TRIAL COMPETE 44 km/836 hm in 2 Wochen, Zeit Mo–So [1.75, 1.25, 0.0, 1.75, 0.0, 2.25, 1.0] (8.0 h), Ausfälle 24 %, fährt 78 % der Dauer, pendelt 90 min [#20808063512]
-- **Event-Tag: Frische # TSB passt nicht zum Ziel GOOD_TIME** – Startwert 20808066500: BEGINNER, BIKEPACKING GOOD_TIME 1459 km/13131 hm in 2 Wochen, Zeit Mo–So [0.75, 0.5, 0.5, 0.75, 1.0, 2.0, 1.0] (6.5 h), Ausfälle 1 %, unter der Woche +43 %, fährt 102 % der Dauer, pendelt 80 min [#20808066500]
-- **nach # Tagen Krankheit # min geplant, mehr als davor** – Startwert 20808068025: HOBBY, TIME_TRIAL FINISH 54 km/162 hm in 5 Wochen, Zeit Mo–So [0.75, 1.75, 1.25, 1.5, 2.0, 0.0, 0.0] (7.3 h), Ausfälle 5 %, fährt 88 % der Dauer, pendelt 70 min, Rennen Woche 5, krank Woche 4 (7 Tage), Reisewoche 2, Schichtdienst [#20808068025]
-- **Erholungswoche direkt vor dem Tapering** – Startwert 20808066683: BEGINNER, GRAVEL GOOD_TIME 199 km/1194 hm in 4 Wochen, Zeit Mo–So [0.75, 1.0, 1.25, 1.5, 0.75, 2.5, 2.25] (10.0 h), Ausfälle 21 %, fährt 123 % der Dauer, pendelt 50 min, krank Woche 1 (11 Tage), Schichtdienst [#20808066683]
-- **Event-Tag: Frische # TSB passt nicht zum Ziel FINISH** – Startwert 20808065679: BEGINNER, TIME_TRIAL FINISH 10 km/80 hm in 2 Wochen, Zeit Mo–So [0.5, 0.0, 0.0, 0.75, 0.75, 0.0, 0.0] (2.0 h), Ausfälle 7 %, fährt 128 % der Dauer, pendelt 90 min [#20808065679]
-- **zwei Erholungswochen hintereinander, obwohl die erste ruhig gefahren wurde** – Startwert 20808124349: AMBITIOUS, ULTRA COMPETE 1405 km/16860 hm in 11 Wochen, Zeit Mo–So [2.5, 1.75, 1.0, 1.5, 1.25, 2.0, 3.25] (13.3 h), Ausfälle 10 %, fährt 102 % der Dauer, Reisewoche 2 [#20808124349]
+- **HART: Frische bis # TSB gefallen** – Startwert 20809134309: PERFORMANCE, BIKEPACKING COMPETE 1505 km/9030 hm in 6 Wochen, Zeit Mo–So [3.5, 3.5, 2.5, 3.5, 3.0, 8.0, 8.0] (32.0 h), Ausfälle 17 %, unter der Woche +21 %, fährt 85 % der Dauer, Rennen Woche 4 [#20809134309]
+- **Frische bis # TSB gefallen** – Startwert 20809063135: PERFORMANCE, ROAD_RACE GOOD_TIME 191 km/4202 hm in 2 Wochen, Zeit Mo–So [3.0, 1.75, 1.75, 1.75, 2.75, 5.5, 7.5] (24.0 h), Ausfälle 21 %, unter der Woche +33 %, fährt 80 % der Dauer [#20809063135]
+- **geplant # TSS, #-mal so viel wie zuletzt gefahren** – Startwert 20809065015: AMBITIOUS, ULTRA COMPETE 1004 km/25100 hm in 3 Wochen, Zeit Mo–So [1.0, 0.5, 3.0, 0.0, 0.0, 1.5, 0.75] (6.8 h), Ausfälle 4 %, fährt 104 % der Dauer, Reisewoche 2 [#20809065015]
+- **# × … – eintönig** – Startwert 20809063018: PERFORMANCE, CRITERIUM COMPETE 49 km/637 hm in 2 Wochen, Zeit Mo–So [2.25, 1.5, 1.5, 0.0, 1.5, 3.5, 4.5] (14.8 h), Ausfälle 3 %, fährt 116 % der Dauer [#20809063018]
+- **# Belastungswochen am Stück** – Startwert 20809062603: PERFORMANCE, CRITERIUM FINISH 61 km/1220 hm in 6 Wochen, Zeit Mo–So [0.0, 0.0, 0.0, 0.0, 0.0, 2.75, 3.25] (6.0 h), Ausfälle 4 %, unter der Woche +52 %, fährt 79 % der Dauer, Reisewoche 6 [#20809062603]
+- **harte Einheit am Tag nach # min geplant** – Startwert 20809062439: PERFORMANCE, BIKEPACKING COMPETE 579 km/8685 hm in 2 Wochen, Zeit Mo–So [1.75, 0.0, 0.0, 0.0, 1.0, 4.25, 5.75] (12.8 h), Ausfälle 5 %, fährt 92 % der Dauer [#20809062439]
+- **nach dem Rennen keine Entlastung in den # Wochen danach** – Startwert 20809062463: PERFORMANCE, CRITERIUM COMPETE 30 km/300 hm in 5 Wochen, Zeit Mo–So [0.0, 2.25, 0.0, 2.5, 2.75, 6.0, 5.0] (18.5 h), Ausfälle 15 %, unter der Woche +29 %, fährt 101 % der Dauer, pendelt 70 min, Rennen Woche 2 [#20809062463]
+- **nach dem Urlaub keine Entlastung in den # Wochen danach** – Startwert 20809064959: AMBITIOUS, BIKEPACKING COMPETE 767 km/9204 hm in 5 Wochen, Zeit Mo–So [0.75, 0.0, 0.5, 0.0, 0.0, 1.75, 2.75] (5.8 h), Ausfälle 4 %, fährt 82 % der Dauer, Urlaub Woche 2 (1 Wo.) [#20809064959]
+- **Fitness steigt um # CTL** – Startwert 20809070555: PERFORMANCE, GRAN_FONDO GOOD_TIME 179 km/3759 hm in 4 Wochen, Zeit Mo–So [3.25, 4.0, 0.0, 4.0, 1.5, 3.75, 3.0] (19.5 h), Ausfälle 19 %, fährt 128 % der Dauer, pendelt 80 min, Rennen Woche 4, Schichtdienst [#20809070555]
+- **Event-Tag: Frische # TSB passt nicht zum Ziel GOOD_TIME** – Startwert 20809063135: PERFORMANCE, ROAD_RACE GOOD_TIME 191 km/4202 hm in 2 Wochen, Zeit Mo–So [3.0, 1.75, 1.75, 1.75, 2.75, 5.5, 7.5] (24.0 h), Ausfälle 21 %, unter der Woche +33 %, fährt 80 % der Dauer [#20809063135]
+- **Event-Tag: Frische # TSB passt nicht zum Ziel COMPETE** – Startwert 20809063187: PERFORMANCE, TIME_TRIAL COMPETE 71 km/497 hm in 2 Wochen, Zeit Mo–So [0.0, 2.0, 1.25, 0.75, 2.75, 4.5, 4.75] (16.0 h), Ausfälle 12 %, fährt 93 % der Dauer [#20809063187]
+- **nach # Tagen Krankheit # min geplant, mehr als davor** – Startwert 20809063466: PERFORMANCE, BIKEPACKING GOOD_TIME 1688 km/23632 hm in 6 Wochen, Zeit Mo–So [2.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0] (3.0 h), Ausfälle 15 %, unter der Woche +30 %, fährt 90 % der Dauer, Urlaub Woche 2 (3 Wo.), krank Woche 4 (16 Tage) [#20809063466]
+- **Erholungswoche direkt vor dem Tapering** – Startwert 20809066659: PERFORMANCE, ULTRA FINISH 1393 km/15323 hm in 4 Wochen, Zeit Mo–So [0.75, 1.5, 2.5, 1.25, 0.0, 3.25, 4.5] (13.8 h), Ausfälle 8 %, fährt 115 % der Dauer, krank Woche 1 (12 Tage), Schichtdienst [#20809066659]
+- **Event-Tag: Frische # TSB passt nicht zum Ziel FINISH** – Startwert 20809076892: BEGINNER, CRITERIUM FINISH 63 km/252 hm in 2 Wochen, Zeit Mo–So [1.75, 1.75, 0.25, 1.5, 1.75, 0.0, 0.75] (7.8 h), Ausfälle 5 %, fährt 88 % der Dauer, pendelt 80 min [#20809076892]
+- **zwei Erholungswochen hintereinander, obwohl die erste ruhig gefahren wurde** – Startwert 20809076652: PERFORMANCE, GRAN_FONDO FINISH 107 km/2354 hm in 10 Wochen, Zeit Mo–So [2.5, 0.0, 2.0, 0.0, 2.5, 3.5, 0.0] (10.5 h), Ausfälle 22 %, fährt 98 % der Dauer, Rennen Woche 10, Reisewoche 1 [#20809076652]
