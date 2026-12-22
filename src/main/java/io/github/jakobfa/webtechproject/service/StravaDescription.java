@@ -44,16 +44,24 @@ public final class StravaDescription {
 
 	/**
 	 * Alles, was im Block steht. heartRateMode: Ziele als Pulszone statt % FTP; accuracyScore null = nicht
-	 * auswertbar; rating null = noch nicht bewertet; rampTest = Ergebnis eines FTP-Tests (sonst null).
+	 * auswertbar; rating null = noch nicht bewertet; rampTest = Ergebnis eines FTP-Tests (sonst null);
+	 * festive500 = Stand am Tag der Fahrt (null außerhalb vom 24. bis 31. Dezember).
 	 */
 	public record Content(Workout workout, Phase phase, int week, boolean heartRateMode, Integer actualMinutes,
 			Integer actualTss, Integer accuracyScore, boolean accuracyUncertain, Integer rating,
-			RampTest.Result rampTest) {
+			RampTest.Result rampTest, Festive500 festive500) {
 
 		public Content(Workout workout, Phase phase, int week, boolean heartRateMode, Integer actualMinutes,
 				Integer actualTss, Integer accuracyScore, boolean accuracyUncertain, Integer rating) {
 			this(workout, phase, week, heartRateMode, actualMinutes, actualTss, accuracyScore, accuracyUncertain,
-					rating, null);
+					rating, null, null);
+		}
+
+		public Content(Workout workout, Phase phase, int week, boolean heartRateMode, Integer actualMinutes,
+				Integer actualTss, Integer accuracyScore, boolean accuracyUncertain, Integer rating,
+				RampTest.Result rampTest) {
+			this(workout, phase, week, heartRateMode, actualMinutes, actualTss, accuracyScore, accuracyUncertain,
+					rating, rampTest, null);
 		}
 	}
 
@@ -99,6 +107,9 @@ public final class StravaDescription {
 		}
 		if (content.rating() != null) {
 			lines.add("Gefühlt: " + content.rating() + "/10 – " + ratingLabel(content.rating()));
+		}
+		if (content.festive500() != null) {
+			lines.add(content.festive500().line());
 		}
 		lines.add(END);
 		return String.join("\n", lines);
