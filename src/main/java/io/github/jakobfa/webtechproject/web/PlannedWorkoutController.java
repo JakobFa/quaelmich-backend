@@ -253,6 +253,17 @@ public class PlannedWorkoutController {
 		return routes.route(id, userId).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
 	}
 
+	/** Wie {@link #route}, für eine Zusatzfahrt ohne geplante Einheit. 404, wenn es nicht die eigene ist. */
+	@GetMapping(path = "/me/extra-rides/{id}/route")
+	public ResponseEntity<RouteShape.Route> extraRideRoute(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+		Long userId = CurrentUser.id(jwt);
+		var ride = routes.ownExtraRide(id, userId);
+		if (ride.isEmpty()) {
+			return ResponseEntity.notFound().build();
+		}
+		return routes.route(ride.get(), userId).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
+	}
+
 	/**
 	 * Puls, Leistung und Kalorien der zugeordneten Fahrt fürs Story-Overlay. 204 ohne Fahrt, ohne Werte oder wenn die
 	 * Daten nicht abrufbar sind.

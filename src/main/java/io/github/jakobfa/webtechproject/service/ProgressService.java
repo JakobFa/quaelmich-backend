@@ -54,9 +54,12 @@ public class ProgressService {
 		}
 	}
 
-	/** nextLevel ist null, wenn es kein benanntes Level mehr darüber gibt; load null ohne Plan */
+	/**
+	 * nextLevel ist null, wenn es kein benanntes Level mehr darüber gibt; load null ohne Plan; festive500 null
+	 * außerhalb vom 24. bis 31. Dezember
+	 */
 	public record Progress(int xp, Level level, Level nextLevel, int streakWeeks, PlanProgress plan,
-			LoadCheck load) {
+			LoadCheck load, Festive500 festive500) {
 	}
 
 	/** Wie gut passt die Belastung der letzten 7 Tage zum Plan? */
@@ -154,7 +157,8 @@ public class ProgressService {
 			LocalDate today = LocalDate.now(clock);
 			return new Progress(xp, levelFor(xp), nextLevel(xp), streakWeeks(workouts, today),
 					plan.map(p -> planProgress(p, athlete, moreEventsOf(athlete), today)).orElse(null),
-					plan.map(p -> loadCheck(p, workouts, extras, today)).orElse(null));
+					plan.map(p -> loadCheck(p, workouts, extras, today)).orElse(null),
+					Festive500.on(today, workouts, extras).orElse(null));
 		});
 	}
 

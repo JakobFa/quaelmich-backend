@@ -17,6 +17,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +35,10 @@ import io.github.jakobfa.webtechproject.integration.strava.StravaClient;
 import io.github.jakobfa.webtechproject.integration.strava.StravaClient.ActivityDetails;
 import io.github.jakobfa.webtechproject.integration.strava.StravaClient.StravaAthlete;
 import io.github.jakobfa.webtechproject.integration.strava.StravaClient.TokenResponse;
+import io.github.jakobfa.webtechproject.model.Athlete;
+import io.github.jakobfa.webtechproject.model.ExtraRide;
 import io.github.jakobfa.webtechproject.model.PlannedWorkout;
+import io.github.jakobfa.webtechproject.repository.ExtraRideRepository;
 import io.github.jakobfa.webtechproject.repository.PlannedWorkoutRepository;
 import io.github.jakobfa.webtechproject.service.WorkoutLibrary;
 
@@ -49,6 +54,9 @@ class StravaDescriptionTest {
 
 	@Autowired
 	private PlannedWorkoutRepository repository;
+
+	@Autowired
+	private ExtraRideRepository extraRides;
 
 	@Autowired
 	private WorkoutLibrary library;
@@ -114,6 +122,32 @@ class StravaDescriptionTest {
 				.startsWith("Schöne Runde\n\n── quaelmich ──") && text.contains("gefahren 62 min / 48 TSS")
 				&& text.endsWith("Plan von quaelmich.com")), argThat(title -> title != null
 				&& !title.equals("Radfahrt am Abend")));
+	}
+
+	@Test
+	void writesTheFestive500WithAllRidesUpToThatDay() throws Exception {
+		connect("read,activity:read_all,activity:write");
+		stravaHas("", false);
+		PlannedWorkout planned = repository.findById(plannedId).orElseThrow();
+		planned.setDate(LocalDate.of(2026, 12, 26));
+		planned.setActualDistanceKm(60.4);
+		repository.save(planned);
+		Athlete athlete = planned.getPlan().getAthlete();
+		extraRide(athlete, "strava-1", LocalDate.of(2026, 12, 23), 100.0); // zu früh
+		extraRide(athlete, "strava-2", LocalDate.of(2026, 12, 24), 40.7);
+		extraRide(athlete, "strava-3", LocalDate.of(2026, 12, 27), 80.0); // erst nach dieser Fahrt
+
+		confirm(true).andExpect(status().isOk());
+
+		verify(client, timeout(5000)).updateActivity(eq("acc"), eq(ACTIVITY),
+				argThat(text -> text.contains("\nFestive 500: 101 von 500 km\n")), any());
+	}
+
+	private void extraRide(Athlete athlete, String activityId, LocalDate date, double distanceKm) {
+		ExtraRide ride = new ExtraRide(athlete, activityId);
+		ride.setDate(date);
+		ride.setDistanceKm(distanceKm);
+		extraRides.save(ride);
 	}
 
 	@Test

@@ -25,16 +25,18 @@ public class StravaDescriptionService {
 	private final WorkoutLibrary library;
 	private final StravaService strava;
 	private final IntervalAccuracyService intervalAccuracy;
+	private final Festive500Service festive500;
 
 	/** Eine Fahrt nicht gleichzeitig zweimal bearbeiten (schnelles Klicken bei der Bewertung) */
 	private final ConcurrentHashMap<Long, Object> locks = new ConcurrentHashMap<>();
 
 	public StravaDescriptionService(PlannedWorkoutService plannedWorkoutService, WorkoutLibrary library,
-			StravaService strava, IntervalAccuracyService intervalAccuracy) {
+			StravaService strava, IntervalAccuracyService intervalAccuracy, Festive500Service festive500) {
 		this.plannedWorkoutService = plannedWorkoutService;
 		this.library = library;
 		this.strava = strava;
 		this.intervalAccuracy = intervalAccuracy;
+		this.festive500 = festive500;
 	}
 
 	/** Nach Bestätigen, Zuordnen, Abhaken oder Bewerten: Block schreiben, aktualisieren oder entfernen */
@@ -100,7 +102,8 @@ public class StravaDescriptionService {
 		return StravaDescription.block(new StravaDescription.Content(workout, planned.getPhase(), Math.max(week, 1),
 				athlete.isHeartRateMode(), planned.getActualDurationMinutes(), planned.getActualTss(),
 				accuracy.map(IntervalAccuracy.Result::score).orElse(null),
-				accuracy.map(IntervalAccuracy.Result::uncertain).orElse(false), planned.getRating(), rampTest));
+				accuracy.map(IntervalAccuracy.Result::uncertain).orElse(false), planned.getRating(), rampTest,
+				festive500.on(planned.getDate(), userId).orElse(null)));
 	}
 
 	private static long stravaId(String activityId) {

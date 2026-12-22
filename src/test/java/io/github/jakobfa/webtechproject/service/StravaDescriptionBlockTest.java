@@ -58,6 +58,15 @@ class StravaDescriptionBlockTest {
 	}
 
 	@Test
+	void showsTheFestive500AsTheLastLineBeforeTheEnd() {
+		var content = new StravaDescription.Content(SWEET_SPOT, Phase.BUILD, 6, false, 78, 70, null, false, 7, null,
+				new Festive500(187, 500));
+
+		assertThat(StravaDescription.block(content)).endsWith(
+				"Gefühlt: 7/10 – hart\nFestive 500: 187 von 500 km\nPlan von quaelmich.com");
+	}
+
+	@Test
 	void heartRateModeShowsZonesAndLeavesOutMissingValues() {
 		String block = StravaDescription.block(content(true, null, null));
 
