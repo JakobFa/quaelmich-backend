@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.Month;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.DoubleStream;
 import java.util.stream.Stream;
 
@@ -21,6 +22,7 @@ public record Festive500(int riddenKm, int goalKm) {
 
 	static final int GOAL_KM = 500;
 	private static final int FIRST_DAY = 24;
+	private static final Pattern LINE = Pattern.compile("Festive 500: \\d+ von \\d+ km(?: – geschafft!)?");
 
 	/** Erster Tag der Festive 500, zu der dieser Tag gehört; leer außerhalb des Zeitraums */
 	static Optional<LocalDate> startFor(LocalDate day) {
@@ -49,9 +51,14 @@ public record Festive500(int riddenKm, int goalKm) {
 		return !date.isBefore(from) && !date.isAfter(to);
 	}
 
-	/** Zeile für die Strava-Beschreibung, z. B. "Festive 500: 187 von 500 km" */
+	/** Titel der Strava-Fahrt und oberste Zeile der Beschreibung, z. B. "Festive 500: 187 von 500 km" */
 	String line() {
 		return "Festive 500: " + riddenKm + " von " + goalKm + " km" + (riddenKm >= goalKm ? " – geschafft!" : "");
+	}
+
+	/** Ist das ein von quaelmich gesetzter Titel (auch mit einem älteren Stand)? */
+	static boolean isLine(String text) {
+		return text != null && LINE.matcher(text).matches();
 	}
 
 }

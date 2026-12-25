@@ -58,12 +58,13 @@ class StravaDescriptionBlockTest {
 	}
 
 	@Test
-	void showsTheFestive500AsTheLastLineBeforeTheEnd() {
-		var content = new StravaDescription.Content(SWEET_SPOT, Phase.BUILD, 6, false, 78, 70, null, false, 7, null,
-				new Festive500(187, 500));
+	void showsTheFestive500RightAtTheTopEvenBeforeANewFtp() {
+		var content = new StravaDescription.Content(SWEET_SPOT, Phase.BUILD, 6, false, 78, 70, null, false, 7,
+				new RampTest.Result(407, 305), new Festive500(187, 500));
 
-		assertThat(StravaDescription.block(content)).endsWith(
-				"Gefühlt: 7/10 – hart\nFestive 500: 187 von 500 km\nPlan von quaelmich.com");
+		assertThat(StravaDescription.block(content))
+				.startsWith("── quaelmich ──\nFestive 500: 187 von 500 km\nNeue FTP: 305 W")
+				.endsWith("Gefühlt: 7/10 – hart\nPlan von quaelmich.com").containsOnlyOnce("Festive 500");
 	}
 
 	@Test
