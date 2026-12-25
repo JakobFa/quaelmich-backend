@@ -140,7 +140,50 @@ class StravaDescriptionTest {
 		confirm(true).andExpect(status().isOk());
 
 		verify(client, timeout(5000)).updateActivity(eq("acc"), eq(ACTIVITY),
-				argThat(text -> text.contains("\nFestive 500: 101 von 500 km\n")), any());
+				argThat(text -> text.startsWith("── quaelmich ──\nFestive 500: 101 von 500 km\n")),
+				eq("Festive 500: 101 von 500 km"));
+	}
+
+	private String festiveRideWithTrainingTitle() {
+		PlannedWorkout planned = repository.findById(plannedId).orElseThrow();
+		planned.setDate(LocalDate.of(2026, 12, 25));
+		planned.setActualDistanceKm(92.1);
+		repository.save(planned);
+		return library.resolve(planned.getWorkoutId(), planned.getDurationMinutes()).orElseThrow().getTitle();
+	}
+
+	@Test
+	void festive500ReplacesTheTrainingTitleQuaelmichSetBefore() throws Exception {
+		connect("read,activity:read_all,activity:write");
+		stravaHas(festiveRideWithTrainingTitle(), "", false);
+
+		confirm(true).andExpect(status().isOk());
+
+		verify(client, timeout(5000)).updateActivity(eq("acc"), eq(ACTIVITY), anyString(),
+				eq("Festive 500: 92 von 500 km"));
+	}
+
+	@Test
+	void festive500UpdatesAnOlderCountInTheTitle() throws Exception {
+		connect("read,activity:read_all,activity:write");
+		festiveRideWithTrainingTitle();
+		stravaHas("Festive 500: 40 von 500 km", "", false);
+
+		confirm(true).andExpect(status().isOk());
+
+		verify(client, timeout(5000)).updateActivity(eq("acc"), eq(ACTIVITY), anyString(),
+				eq("Festive 500: 92 von 500 km"));
+	}
+
+	@Test
+	void festive500KeepsATitleTheUserWroteHimself() throws Exception {
+		connect("read,activity:read_all,activity:write");
+		festiveRideWithTrainingTitle();
+		stravaHas("Festive 500 mit Hendrik", "", false);
+
+		confirm(true).andExpect(status().isOk());
+
+		verify(client, timeout(5000)).updateActivity(eq("acc"), eq(ACTIVITY), anyString(), isNull());
 	}
 
 	private void extraRide(Athlete athlete, String activityId, LocalDate date, double distanceKm) {
@@ -153,6 +196,10 @@ class StravaDescriptionTest {
 	@Test
 	void replacesStravasDefaultTitleWithTheNameOfTheTraining() throws Exception {
 		connect("read,activity:read_all,activity:write");
+		// fester Tag außerhalb der Festive 500, sonst hinge der Titel davon ab, wann der Test läuft
+		PlannedWorkout planned = repository.findById(plannedId).orElseThrow();
+		planned.setDate(LocalDate.of(2026, 12, 10));
+		repository.save(planned);
 		stravaHas("Radfahrt am Abend", "", false);
 
 		confirm(true).andExpect(status().isOk());

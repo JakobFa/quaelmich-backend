@@ -303,17 +303,19 @@ public class StravaService {
 	@Transactional
 	public void editDescription(Long userId, long stravaActivityId,
 			java.util.function.BiFunction<String, Boolean, String> edit) {
-		editActivity(userId, stravaActivityId, edit, null);
+		editActivity(userId, stravaActivityId, edit, null, name -> false);
 	}
 
 	/**
 	 * Wie {@link #editDescription}, setzt zusätzlich den Titel – aber nur, wenn die Fahrt noch den Standardnamen
 	 * von Strava trägt ("Radfahrt am Abend") oder der neue Titel den bisherigen nur ergänzt ("Rampentest" →
-	 * "Rampentest · FTP 305 W"). Selbst vergebene Titel bleiben sonst stehen. title null = nicht ändern.
+	 * "Rampentest · FTP 305 W") oder replaceable ihn als früher von quaelmich gesetzt erkennt. Selbst vergebene
+	 * Titel bleiben sonst stehen. title null = nicht ändern.
 	 */
 	@Transactional
 	public void editActivity(Long userId, long stravaActivityId,
-			java.util.function.BiFunction<String, Boolean, String> edit, String title) {
+			java.util.function.BiFunction<String, Boolean, String> edit, String title,
+			java.util.function.Predicate<String> replaceable) {
 		if (!writesDescriptions(userId)) {
 			return;
 		}
@@ -332,7 +334,8 @@ public class StravaService {
 			String newDescription = updated != null && !updated.equals(current) ? updated : null;
 			String newTitle = title != null && !title.equals(activity.name())
 					&& (StravaActivityNames.isDefault(activity.name())
-							|| activity.name() != null && !activity.name().isBlank() && title.startsWith(activity.name()))
+							|| activity.name() != null && !activity.name().isBlank()
+									&& (title.startsWith(activity.name()) || replaceable.test(activity.name())))
 					&& updated != null ? title : null;
 			if (newDescription != null || newTitle != null) {
 				client.updateActivity(accessToken, stravaActivityId, newDescription, newTitle);

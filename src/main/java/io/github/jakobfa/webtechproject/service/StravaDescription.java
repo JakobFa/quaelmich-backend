@@ -77,8 +77,12 @@ public final class StravaDescription {
 		Workout workout = content.workout();
 		List<String> lines = new ArrayList<>();
 		lines.add(START);
+		if (content.festive500() != null) {
+			// in diesen Tagen wichtiger als der Plan: ganz oben
+			lines.add(content.festive500().line());
+		}
 		if (content.rampTest() != null) {
-			// das Wichtigste beim Test ganz oben
+			// das Wichtigste beim Test vor dem Training
 			lines.add("Neue FTP: " + content.rampTest().ftp() + " W (75 % der besten Minute, "
 					+ content.rampTest().bestMinuteWatts() + " W)");
 		}
@@ -107,9 +111,6 @@ public final class StravaDescription {
 		}
 		if (content.rating() != null) {
 			lines.add("Gefühlt: " + content.rating() + "/10 – " + ratingLabel(content.rating()));
-		}
-		if (content.festive500() != null) {
-			lines.add(content.festive500().line());
 		}
 		lines.add(END);
 		return String.join("\n", lines);

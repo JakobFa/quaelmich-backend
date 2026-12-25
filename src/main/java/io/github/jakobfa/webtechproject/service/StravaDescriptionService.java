@@ -2,6 +2,7 @@ package io.github.jakobfa.webtechproject.service;
 
 import java.time.temporal.ChronoUnit;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -53,11 +54,21 @@ public class StravaDescriptionService {
 					boolean confirmed = isConfirmedTraining(planned);
 					RampTest.Result rampTest = confirmed ? rampTestOf(planned, userId) : null;
 					String block = confirmed ? blockFor(planned, userId, rampTest) : null;
-					String title = confirmed ? library.resolve(planned.getWorkoutId(), planned.getDurationMinutes())
+					String training = confirmed ? library.resolve(planned.getWorkoutId(), planned.getDurationMinutes())
 							.map(Workout::getTitle)
 							.map(name -> rampTest == null ? name : StravaDescription.rampTestTitle(name, rampTest))
 							.orElse(null) : null;
-					edit(userId, activityId, block, title);
+					// während der Festive 500 heißt die Fahrt danach, egal wie gut sie zum Plan passt
+					String festive = confirmed
+							? festive500.on(planned.getDate(), userId).map(Festive500::line).orElse(null)
+							: null;
+					if (festive != null) {
+						// trägt die Fahrt schon den Namen des Trainings oder einen älteren Stand, war das quaelmich
+						edit(userId, activityId, block, festive,
+								name -> name.equals(training) || Festive500.isLine(name));
+					} else {
+						edit(userId, activityId, block, training, name -> false);
+					}
 				});
 	}
 
@@ -66,19 +77,22 @@ public class StravaDescriptionService {
 	@Transactional
 	public void remove(Long userId, String activityId) {
 		if (RecordedActivity.isFromStrava(activityId) && strava.writesDescriptions(userId)) {
-			edit(userId, stravaId(activityId), null, null);
+			edit(userId, stravaId(activityId), null, null, name -> false);
 		}
 	}
 
-	/** title: Name des Trainings als neuer Titel (nur bei Standardnamen), null = Titel nicht anfassen */
-	private void edit(Long userId, long activityId, String block, String title) {
+	/**
+	 * title: neuer Titel (nur bei Standardnamen und Titeln, die replaceable als eigene erkennt), null = Titel
+	 * nicht anfassen
+	 */
+	private void edit(Long userId, long activityId, String block, String title, Predicate<String> replaceable) {
 		synchronized (locks.computeIfAbsent(activityId, id -> new Object())) {
 			strava.editActivity(userId, activityId, (description, commute) -> {
 				if (commute && block != null) {
 					return null; // Pendelfahrt: nichts reinschreiben
 				}
 				return StravaDescription.merge(description, block);
-			}, title);
+			}, title, replaceable);
 		}
 	}
 
