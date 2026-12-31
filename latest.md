@@ -1338,22 +1338,22 @@ Keine.
 
 ## Zufallssuche (Kurzfassung – ganze Liste in fuzz-latest.md)
 
-100000 zufällige Fahrer in 1298 s (Startwert-Basis 20817 = 2026-12-30). 5 (0.0 %) mit harten Befunden, 75737 (75.7 %) mit Warnungen, 15 Arten von Befunden.
+78400 zufällige Fahrer in 1502 s (Startwert-Basis 20818 = 2026-12-31). 6 (0.0 %) mit harten Befunden, 59817 (76.3 %) mit Warnungen, 15 Arten von Befunden.
 
 | Art | Fahrer | Anteil | Vorkommen | kürzestes Beispiel |
 |---|---|---|---|---|
-| HART: Frische bis # TSB gefallen | 5 | 0.0 % | 5 | Startwert 20817148622: Woche ab 2027-03-01: Frische bis -61 TSB gefallen (Grenze -60) |
-| Frische bis # TSB gefallen | 42618 | 42.6 % | 120039 | Startwert 20817065262: Woche ab 2026-11-09: Frische bis -38 TSB gefallen (Warnung ab -35, selbst verursacht) |
-| geplant # TSS, #-mal so viel wie zuletzt gefahren | 27261 | 27.3 % | 103554 | Startwert 20817063989: Woche ab 2026-11-16: geplant 209 TSS, 3.4-mal so viel wie zuletzt gefahren (61/Woche, beste Woche 175) |
-| # × … – eintönig | 24926 | 24.9 % | 105340 | Startwert 20817062534: Woche ab 2026-11-09: 5 × "Lockeres Ausrollen 30 min" – eintönig |
-| # Belastungswochen am Stück | 20709 | 20.7 % | 22527 | Startwert 20817062571: Woche ab 2026-11-30: 5 Belastungswochen am Stück |
-| harte Einheit am Tag nach # min geplant | 4413 | 4.4 % | 26429 | Startwert 20817079938: 2026-11-09: harte Einheit (Schwelle 1 × 20) am Tag nach 300 min geplant |
-| nach dem Rennen keine Entlastung in den # Wochen danach | 3987 | 4.0 % | 3987 | Startwert 20817062497: nach dem Rennen (Woche ab 2026-11-09) keine Entlastung in den 2 Wochen danach |
-| nach dem Urlaub keine Entlastung in den # Wochen danach | 2964 | 3.0 % | 2964 | Startwert 20817064969: nach dem Urlaub (Woche ab 2026-11-09) keine Entlastung in den 2 Wochen danach |
-| Fitness steigt um # CTL | 2907 | 2.9 % | 5573 | Startwert 20817064649: Woche ab 2026-11-16: Fitness steigt um 9.3 CTL (Grenze 8) |
-| Event-Tag: Frische # TSB passt nicht zum Ziel GOOD_TIME | 2683 | 2.7 % | 2683 | Startwert 20817065262: Event-Tag: Frische -10 TSB passt nicht zum Ziel GOOD_TIME |
-| Event-Tag: Frische # TSB passt nicht zum Ziel COMPETE | 2671 | 2.7 % | 2671 | Startwert 20817067557: Event-Tag: Frische -8 TSB passt nicht zum Ziel COMPETE |
-| nach # Tagen Krankheit # min geplant, mehr als davor | 2257 | 2.3 % | 2257 | Startwert 20817147836: Woche ab 2026-11-30: nach 7 Tagen Krankheit 620 min geplant, mehr als davor (508) |
-| Erholungswoche direkt vor dem Tapering | 598 | 0.6 % | 598 | Startwert 20817063828: Woche ab 2026-11-16: Erholungswoche direkt vor dem Tapering |
-| Event-Tag: Frische # TSB passt nicht zum Ziel FINISH | 518 | 0.5 % | 518 | Startwert 20817069973: Event-Tag: Frische -15 TSB passt nicht zum Ziel FINISH |
-| zwei Erholungswochen hintereinander, obwohl die erste ruhig gefahren wurde | 114 | 0.1 % | 114 | Startwert 20817145883: Woche ab 2026-11-30: zwei Erholungswochen hintereinander, obwohl die erste ruhig gefahren wurde |
+| HART: Frische bis # TSB gefallen | 6 | 0.0 % | 6 | Startwert 20818091578: Woche ab 2027-01-18: Frische bis -71 TSB gefallen (Grenze -60) |
+| Frische bis # TSB gefallen | 33641 | 42.9 % | 94940 | Startwert 20818062491: Woche ab 2026-11-02: Frische bis -44 TSB gefallen (Warnung ab -35, selbst verursacht) |
+| geplant # TSS, #-mal so viel wie zuletzt gefahren | 21483 | 27.4 % | 83562 | Startwert 20818067179: Woche ab 2026-11-16: geplant 314 TSS, 4.6-mal so viel wie zuletzt gefahren (69/Woche, beste Woche 252) |
+| # × … – eintönig | 19493 | 24.9 % | 84286 | Startwert 20818062708: Woche ab 2026-11-09: 4 × "Lockeres Ausrollen 30 min" – eintönig |
+| # Belastungswochen am Stück | 16455 | 21.0 % | 17848 | Startwert 20818062509: Woche ab 2026-11-30: 5 Belastungswochen am Stück |
+| harte Einheit am Tag nach # min geplant | 3663 | 4.7 % | 22895 | Startwert 20818064161: 2026-11-09: harte Einheit (Norwegian Schwelle 6 × 8) am Tag nach 210 min geplant |
+| nach dem Rennen keine Entlastung in den # Wochen danach | 3062 | 3.9 % | 3062 | Startwert 20818065467: nach dem Rennen (Woche ab 2026-11-09) keine Entlastung in den 2 Wochen danach |
+| Fitness steigt um # CTL | 2403 | 3.1 % | 4559 | Startwert 20818065091: Woche ab 2026-11-16: Fitness steigt um 10.3 CTL (Grenze 8) |
+| nach dem Urlaub keine Entlastung in den # Wochen danach | 2351 | 3.0 % | 2351 | Startwert 20818065576: nach dem Urlaub (Woche ab 2026-11-09) keine Entlastung in den 2 Wochen danach |
+| Event-Tag: Frische # TSB passt nicht zum Ziel COMPETE | 2163 | 2.8 % | 2163 | Startwert 20818065886: Event-Tag: Frische -7 TSB passt nicht zum Ziel COMPETE |
+| Event-Tag: Frische # TSB passt nicht zum Ziel GOOD_TIME | 2112 | 2.7 % | 2112 | Startwert 20818064373: Event-Tag: Frische 45 TSB passt nicht zum Ziel GOOD_TIME |
+| nach # Tagen Krankheit # min geplant, mehr als davor | 1795 | 2.3 % | 1795 | Startwert 20818098209: Woche ab 2026-11-30: nach 7 Tagen Krankheit 179 min geplant, mehr als davor (167) |
+| Erholungswoche direkt vor dem Tapering | 519 | 0.7 % | 519 | Startwert 20818063463: Woche ab 2026-11-16: Erholungswoche direkt vor dem Tapering |
+| Event-Tag: Frische # TSB passt nicht zum Ziel FINISH | 423 | 0.5 % | 423 | Startwert 20818066408: Event-Tag: Frische -13 TSB passt nicht zum Ziel FINISH |
+| zwei Erholungswochen hintereinander, obwohl die erste ruhig gefahren wurde | 88 | 0.1 % | 88 | Startwert 20818070986: Woche ab 2026-11-30: zwei Erholungswochen hintereinander, obwohl die erste ruhig gefahren wurde |
